@@ -6,6 +6,8 @@ import { createFacadeMaterial } from './facade.js';
 function hash(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  // murmur3 fmix32: FNV alone barely changes the high bits for ids that differ in one character
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
 }
 
@@ -225,7 +227,9 @@ function pushRingHip(B, ring, eave, h, o, roofColor) {
 function addBuilding(B, b, style, windows) {
   const ring = orient(b.ring);
   const tint = 0.92 + 0.16 * hash(b.id + 'v');
-  const wall = col(style.wall).clone().multiplyScalar(tint), wallTop = col(style.wallTop).clone().multiplyScalar(tint);
+  // Optional style.palette: house paint and stucco vary from building to building.
+  const paint = style.palette?.[Math.floor(hash(b.id + 'p') * style.palette.length)];
+  const wall = col(paint || style.wall).clone().multiplyScalar(tint), wallTop = col(paint || style.wallTop).clone().multiplyScalar(tint);
   const roofColor = col(style.roof.color).clone().multiplyScalar(0.94 + 0.12 * hash(b.id + 'r'));
   const shape = b.roof?.shape || (b.h < 5 && style.roof.shape === 'hip' ? 'flat' : style.roof.shape);
   const o = style.roof.overhang;

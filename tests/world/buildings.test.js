@@ -124,3 +124,13 @@ test('scatter is deterministic and stays inside the rings', () => {
   expect(a.length).toBeGreaterThan(20);
   expect(a.every((p) => pointInRing(p, big))).toBe(true);
 });
+
+test('a style palette gives buildings different wall colours', () => {
+  const pal = { ...STYLE, palette: ['#ff0000', '#00ff00', '#0000ff'] };
+  const bs = Array.from({ length: 12 }, (_, i) => ({ id: `h${i}`, h: 6, ring: sq.map(([x, z]) => [x + i * 20, z]), roof: { shape: 'flat', eave: 6 }, style: 'p' }));
+  const g = buildBuildingsMesh(bs, { styles: { p: pal } });
+  const c = child(g, 'walls').geometry.getAttribute('color');
+  const dominant = new Set();
+  for (let i = 0; i < c.count; i++) { const rgb = [c.getX(i), c.getY(i), c.getZ(i)]; if (Math.max(...rgb) > 0.5) dominant.add(rgb.indexOf(Math.max(...rgb))); }
+  expect(dominant.size).toBe(3);
+});

@@ -1,152 +1,657 @@
 {
-  "about": "Hand-written building styles for USC and its neighbourhood. Sizes in metres. windows.type: punched | arched | grid | band | none. windows.ground: same | shop | arcade. arcade.where: all | long. Roof shape here is only used when LiDAR has no roof for the building.",
+  "about": "Hand-written building styles for USC and its neighbourhood. Sizes in metres. windows.type: punched | arched | grid | band | none. windows.ground: same | shop | arcade. arcade.where: all | long. Roof shape here is only used when LiDAR has no roof for the building. Optional palette: wall colours picked per building.",
   "archetypes": {
     "romanesque1920s": {
       "about": "1920s-40s Italian Romanesque: red brick, cast-stone base and cornice, arched windows, clay tile roofs (Bovard, Student Union, Bridge Hall)",
-      "wall": "#9b4630", "wallTop": "#a3503a",
-      "base": { "h": 1.2, "color": "#d8c8a8" }, "cornice": { "h": 0.7, "color": "#e0d2b4" },
-      "windows": { "type": "arched", "w": 1.3, "h": 2.6, "spacing": 3.6, "sill": 1.0, "glass": "#36404e", "frame": "#e3d7bd", "ground": "same" },
+      "wall": "#9b4630",
+      "wallTop": "#a3503a",
+      "base": {
+        "h": 1.2,
+        "color": "#d8c8a8"
+      },
+      "cornice": {
+        "h": 0.7,
+        "color": "#e0d2b4"
+      },
+      "windows": {
+        "type": "arched",
+        "w": 1.3,
+        "h": 2.6,
+        "spacing": 3.6,
+        "sill": 1,
+        "glass": "#36404e",
+        "frame": "#e3d7bd",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "hip", "color": "#b4583a", "pitch": 24, "overhang": 0.8 }
+      "roof": {
+        "shape": "hip",
+        "color": "#b4583a",
+        "pitch": 24,
+        "overhang": 0.8
+      }
     },
     "romanesqueNew": {
       "about": "2000s-2020s new Romanesque: brick, cast-stone trim, dark frames, tile roofs (Tutor Campus Center, Wallis Annenberg Hall, Fertitta)",
-      "wall": "#a04b33", "wallTop": "#a85540",
-      "base": { "h": 1.0, "color": "#ddcfb2" }, "cornice": { "h": 0.8, "color": "#e2d5b8" },
-      "windows": { "type": "punched", "w": 1.4, "h": 2.4, "spacing": 3.4, "sill": 0.9, "glass": "#343d4a", "frame": "#4a3d33", "ground": "same" },
+      "wall": "#a04b33",
+      "wallTop": "#a85540",
+      "base": {
+        "h": 1,
+        "color": "#ddcfb2"
+      },
+      "cornice": {
+        "h": 0.8,
+        "color": "#e2d5b8"
+      },
+      "windows": {
+        "type": "punched",
+        "w": 1.4,
+        "h": 2.4,
+        "spacing": 3.4,
+        "sill": 0.9,
+        "glass": "#343d4a",
+        "frame": "#4a3d33",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "hip", "color": "#b0553a", "pitch": 24, "overhang": 0.9 }
+      "roof": {
+        "shape": "hip",
+        "color": "#b0553a",
+        "pitch": 24,
+        "overhang": 0.9
+      }
     },
     "uscBrick": {
       "about": "Default for campus buildings we have not placed: plain USC brick with light trim",
-      "wall": "#9d4a35", "wallTop": "#a4523d",
-      "base": { "h": 0.8, "color": "#d4c4a4" }, "cornice": { "h": 0.5, "color": "#ddd0b2" },
-      "windows": { "type": "punched", "w": 1.3, "h": 2.2, "spacing": 3.4, "sill": 0.9, "glass": "#38414f", "frame": "#d8ccb2", "ground": "same" },
+      "wall": "#9d4a35",
+      "wallTop": "#a4523d",
+      "base": {
+        "h": 0.8,
+        "color": "#d4c4a4"
+      },
+      "cornice": {
+        "h": 0.5,
+        "color": "#ddd0b2"
+      },
+      "windows": {
+        "type": "punched",
+        "w": 1.3,
+        "h": 2.2,
+        "spacing": 3.4,
+        "sill": 0.9,
+        "glass": "#38414f",
+        "frame": "#d8ccb2",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "hip", "color": "#b4583a", "pitch": 24, "overhang": 0.7 }
+      "roof": {
+        "shape": "hip",
+        "color": "#b4583a",
+        "pitch": 24,
+        "overhang": 0.7
+      }
     },
     "modernBrick1960s": {
       "about": "1960s-80s modernist brick: ribbon windows, flat roofs (Waite Phillips, Taper, VKC)",
-      "wall": "#8f4a36", "wallTop": "#8f4a36",
-      "base": { "h": 0.4, "color": "#7c4030" }, "cornice": { "h": 0.6, "color": "#b9ab95" },
-      "windows": { "type": "band", "w": 3.4, "h": 1.6, "spacing": 3.6, "sill": 1.0, "glass": "#2f3844", "frame": "#6d6d6d", "ground": "same" },
+      "wall": "#8f4a36",
+      "wallTop": "#8f4a36",
+      "base": {
+        "h": 0.4,
+        "color": "#7c4030"
+      },
+      "cornice": {
+        "h": 0.6,
+        "color": "#b9ab95"
+      },
+      "windows": {
+        "type": "band",
+        "w": 3.4,
+        "h": 1.6,
+        "spacing": 3.6,
+        "sill": 1,
+        "glass": "#2f3844",
+        "frame": "#6d6d6d",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "flat", "color": "#8f877b", "pitch": 0, "overhang": 0 }
+      "roof": {
+        "shape": "flat",
+        "color": "#8f877b",
+        "pitch": 0,
+        "overhang": 0
+      }
     },
     "concreteModern": {
       "about": "Concrete modernism and brutalism (Watt Hall, Norris Dental, Hedco)",
-      "wall": "#c9c1b3", "wallTop": "#cfc8bb",
-      "base": { "h": 0.5, "color": "#b5ad9f" }, "cornice": { "h": 0.9, "color": "#d8d1c4" },
-      "windows": { "type": "punched", "w": 2.2, "h": 1.8, "spacing": 3.2, "sill": 1.0, "glass": "#2f3640", "frame": "#8c8a86", "ground": "same" },
+      "wall": "#c9c1b3",
+      "wallTop": "#cfc8bb",
+      "base": {
+        "h": 0.5,
+        "color": "#b5ad9f"
+      },
+      "cornice": {
+        "h": 0.9,
+        "color": "#d8d1c4"
+      },
+      "windows": {
+        "type": "punched",
+        "w": 2.2,
+        "h": 1.8,
+        "spacing": 3.2,
+        "sill": 1,
+        "glass": "#2f3640",
+        "frame": "#8c8a86",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "flat", "color": "#9a948a", "pitch": 0, "overhang": 0 }
+      "roof": {
+        "shape": "flat",
+        "color": "#9a948a",
+        "pitch": 0,
+        "overhang": 0
+      }
     },
     "glassModern": {
       "about": "Contemporary glass and panel buildings (museums at Exposition Park)",
-      "wall": "#d9d6cf", "wallTop": "#d9d6cf",
-      "base": { "h": 0.4, "color": "#8f8c86" }, "cornice": { "h": 0.4, "color": "#e8e6e1" },
-      "windows": { "type": "grid", "w": 2.8, "h": 3.0, "spacing": 3.0, "sill": 0.3, "glass": "#4b6075", "frame": "#9aa0a6", "ground": "same" },
+      "wall": "#d9d6cf",
+      "wallTop": "#d9d6cf",
+      "base": {
+        "h": 0.4,
+        "color": "#8f8c86"
+      },
+      "cornice": {
+        "h": 0.4,
+        "color": "#e8e6e1"
+      },
+      "windows": {
+        "type": "grid",
+        "w": 2.8,
+        "h": 3,
+        "spacing": 3,
+        "sill": 0.3,
+        "glass": "#4b6075",
+        "frame": "#9aa0a6",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "flat", "color": "#a7a39b", "pitch": 0, "overhang": 0 }
+      "roof": {
+        "shape": "flat",
+        "color": "#a7a39b",
+        "pitch": 0,
+        "overhang": 0
+      }
     },
     "villageGothic": {
       "about": "USC Village (2017) Collegiate Gothic: darker brick, cream cast stone, steep gables, shops on the ground floor",
-      "wall": "#8d3f2e", "wallTop": "#94473a",
-      "base": { "h": 1.2, "color": "#dccfb3" }, "cornice": { "h": 0.6, "color": "#dccfb3" },
-      "windows": { "type": "punched", "w": 1.2, "h": 2.3, "spacing": 2.8, "sill": 0.8, "glass": "#303845", "frame": "#e4dac4", "ground": "shop" },
+      "wall": "#8d3f2e",
+      "wallTop": "#94473a",
+      "base": {
+        "h": 1.2,
+        "color": "#dccfb3"
+      },
+      "cornice": {
+        "h": 0.6,
+        "color": "#dccfb3"
+      },
+      "windows": {
+        "type": "punched",
+        "w": 1.2,
+        "h": 2.3,
+        "spacing": 2.8,
+        "sill": 0.8,
+        "glass": "#303845",
+        "frame": "#e4dac4",
+        "ground": "shop"
+      },
       "arcade": null,
-      "roof": { "shape": "gable", "color": "#5d4c47", "pitch": 40, "overhang": 0.4 }
+      "roof": {
+        "shape": "gable",
+        "color": "#5d4c47",
+        "pitch": 40,
+        "overhang": 0.4
+      }
     },
     "parkingStructure": {
       "about": "Concrete parking decks: open bands, no glass",
-      "wall": "#bdb7ab", "wallTop": "#c3bdb2",
-      "base": { "h": 0.3, "color": "#a9a397" }, "cornice": { "h": 1.0, "color": "#c9c3b8" },
-      "windows": { "type": "band", "w": 7.5, "h": 1.9, "spacing": 8.0, "sill": 1.0, "glass": "#1f2124", "frame": "#bdb7ab", "ground": "same" },
+      "wall": "#bdb7ab",
+      "wallTop": "#c3bdb2",
+      "base": {
+        "h": 0.3,
+        "color": "#a9a397"
+      },
+      "cornice": {
+        "h": 1,
+        "color": "#c9c3b8"
+      },
+      "windows": {
+        "type": "band",
+        "w": 7.5,
+        "h": 1.9,
+        "spacing": 8,
+        "sill": 1,
+        "glass": "#1f2124",
+        "frame": "#bdb7ab",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "flat", "color": "#8c877e", "pitch": 0, "overhang": 0 }
+      "roof": {
+        "shape": "flat",
+        "color": "#8c877e",
+        "pitch": 0,
+        "overhang": 0
+      }
     },
     "stuccoApartment": {
       "about": "LA stucco apartment blocks and student housing, flat roofs",
-      "wall": "#e0cfb1", "wallTop": "#e4d5ba",
-      "base": { "h": 0.4, "color": "#c4b190" }, "cornice": { "h": 0.3, "color": "#efe4cf" },
-      "windows": { "type": "punched", "w": 1.5, "h": 1.5, "spacing": 3.8, "sill": 1.0, "glass": "#3d4652", "frame": "#f1ece2", "ground": "same" },
+      "wall": "#e0cfb1",
+      "wallTop": "#e4d5ba",
+      "base": {
+        "h": 0.4,
+        "color": "#c4b190"
+      },
+      "cornice": {
+        "h": 0.3,
+        "color": "#efe4cf"
+      },
+      "windows": {
+        "type": "punched",
+        "w": 1.5,
+        "h": 1.5,
+        "spacing": 3.8,
+        "sill": 1,
+        "glass": "#3d4652",
+        "frame": "#f1ece2",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "flat", "color": "#9b958b", "pitch": 0, "overhang": 0 }
+      "roof": {
+        "shape": "flat",
+        "color": "#9b958b",
+        "pitch": 0,
+        "overhang": 0
+      },
+      "palette": [
+        "#e0cfb1",
+        "#e8c9a8",
+        "#efe9dd",
+        "#cfcac0",
+        "#d9b59a",
+        "#e4d7a8"
+      ]
     },
     "craftsmanHouse": {
       "about": "Craftsman and Victorian houses (North University Park, 28th Street Greek Row): painted wood, shingle gables",
-      "wall": "#b59f7e", "wallTop": "#b59f7e",
-      "base": { "h": 0.7, "color": "#7d6d5c" }, "cornice": null,
-      "windows": { "type": "punched", "w": 1.0, "h": 1.5, "spacing": 3.2, "sill": 0.9, "glass": "#343c47", "frame": "#f2ece0", "ground": "same" },
+      "wall": "#b59f7e",
+      "wallTop": "#b59f7e",
+      "base": {
+        "h": 0.7,
+        "color": "#7d6d5c"
+      },
+      "cornice": null,
+      "windows": {
+        "type": "punched",
+        "w": 1,
+        "h": 1.5,
+        "spacing": 3.2,
+        "sill": 0.9,
+        "glass": "#343c47",
+        "frame": "#f2ece0",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "gable", "color": "#5e5853", "pitch": 30, "overhang": 0.6 }
+      "roof": {
+        "shape": "gable",
+        "color": "#5e5853",
+        "pitch": 30,
+        "overhang": 0.6
+      },
+      "palette": [
+        "#b59f7e",
+        "#8f9c84",
+        "#7f8f9c",
+        "#e8e2d4",
+        "#c9a25e",
+        "#9c5b45",
+        "#d8cdb5"
+      ]
     },
     "commercialStrip": {
       "about": "Figueroa and Vermont shops and fast food: stucco, shopfront glass",
-      "wall": "#d6cbb8", "wallTop": "#d6cbb8",
-      "base": { "h": 0.3, "color": "#9b9283" }, "cornice": { "h": 0.6, "color": "#bfb3a0" },
-      "windows": { "type": "punched", "w": 2.5, "h": 1.4, "spacing": 4.0, "sill": 1.2, "glass": "#3b4654", "frame": "#7a7570", "ground": "shop" },
+      "wall": "#d6cbb8",
+      "wallTop": "#d6cbb8",
+      "base": {
+        "h": 0.3,
+        "color": "#9b9283"
+      },
+      "cornice": {
+        "h": 0.6,
+        "color": "#bfb3a0"
+      },
+      "windows": {
+        "type": "punched",
+        "w": 2.5,
+        "h": 1.4,
+        "spacing": 4,
+        "sill": 1.2,
+        "glass": "#3b4654",
+        "frame": "#7a7570",
+        "ground": "shop"
+      },
       "arcade": null,
-      "roof": { "shape": "flat", "color": "#8f897f", "pitch": 0, "overhang": 0 }
+      "roof": {
+        "shape": "flat",
+        "color": "#8f897f",
+        "pitch": 0,
+        "overhang": 0
+      },
+      "palette": [
+        "#d6cbb8",
+        "#e3ddd0",
+        "#c9b8a0",
+        "#b9c2c4"
+      ]
     },
     "civicBeaux": {
       "about": "Early-1900s civic buildings: cream stone, tall arched windows, tile roofs (Shrine Auditorium, Natural History Museum)",
-      "wall": "#dccdb0", "wallTop": "#e3d6bc",
-      "base": { "h": 1.5, "color": "#c9b896" }, "cornice": { "h": 1.2, "color": "#e8dcc4" },
-      "windows": { "type": "arched", "w": 1.6, "h": 3.2, "spacing": 4.5, "sill": 1.4, "glass": "#39414c", "frame": "#cdbd9e", "ground": "same" },
+      "wall": "#dccdb0",
+      "wallTop": "#e3d6bc",
+      "base": {
+        "h": 1.5,
+        "color": "#c9b896"
+      },
+      "cornice": {
+        "h": 1.2,
+        "color": "#e8dcc4"
+      },
+      "windows": {
+        "type": "arched",
+        "w": 1.6,
+        "h": 3.2,
+        "spacing": 4.5,
+        "sill": 1.4,
+        "glass": "#39414c",
+        "frame": "#cdbd9e",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "hip", "color": "#b4583a", "pitch": 22, "overhang": 0.6 }
+      "roof": {
+        "shape": "hip",
+        "color": "#b4583a",
+        "pitch": 22,
+        "overhang": 0.6
+      }
     },
     "industrial": {
       "about": "Warehouses, sheds, canopies: plain panels, few high windows",
-      "wall": "#a7a49c", "wallTop": "#a7a49c",
-      "base": { "h": 0.3, "color": "#8d8a83" }, "cornice": null,
-      "windows": { "type": "punched", "w": 1.6, "h": 1.0, "spacing": 8.0, "sill": 2.8, "glass": "#3a4048", "frame": "#8d8a83", "ground": "same" },
+      "wall": "#a7a49c",
+      "wallTop": "#a7a49c",
+      "base": {
+        "h": 0.3,
+        "color": "#8d8a83"
+      },
+      "cornice": null,
+      "windows": {
+        "type": "punched",
+        "w": 1.6,
+        "h": 1,
+        "spacing": 8,
+        "sill": 2.8,
+        "glass": "#3a4048",
+        "frame": "#8d8a83",
+        "ground": "same"
+      },
       "arcade": null,
-      "roof": { "shape": "flat", "color": "#8a867f", "pitch": 0, "overhang": 0 }
+      "roof": {
+        "shape": "flat",
+        "color": "#8a867f",
+        "pitch": 0,
+        "overhang": 0
+      }
     }
   },
   "buildings": [
-    { "match": "/^(Bovard Administration Building|Mudd Hall|Edward L Doheny Junior Memorial Library|Student Union|Bridge Hall|Physical Education Building|Allan Hancock Foundation|Montgomery Ross Fisher Building|Harris Hall|Town and Gown|Stonier Hall|Zumberge Hall)$/", "archetype": "romanesque1920s" },
-    { "match": "Widney Alumni House", "archetype": "craftsmanHouse", "overrides": { "wall": "#e6dcc6", "wallTop": "#e6dcc6", "roof": { "color": "#6a5d55" } } },
-
-    { "match": "Ronald Tutor Campus Center", "archetype": "romanesqueNew", "overrides": { "windows": { "type": "arched", "ground": "arcade" }, "arcade": { "span": 4.2, "pier": 0.9, "spring": 3.6, "depth": 3.5, "where": "all" } } },
-    { "match": "Wallis Annenberg Hall", "archetype": "romanesqueNew", "overrides": { "windows": { "type": "arched", "ground": "arcade" }, "arcade": { "span": 4.0, "pier": 0.9, "spring": 3.4, "depth": 3.2, "where": "long" } } },
-    { "match": "Jill & Frank Fertitta Hall", "archetype": "romanesqueNew", "overrides": { "windows": { "ground": "arcade" }, "arcade": { "span": 4.2, "pier": 0.9, "spring": 3.6, "depth": 3.4, "where": "long" } } },
-    { "match": "Michelson Center for Convergent Biosciences", "archetype": "romanesqueNew", "overrides": { "windows": { "type": "grid", "w": 2.4, "h": 2.8, "spacing": 3.0, "sill": 0.6 } } },
-    { "match": "Galen Center", "archetype": "romanesqueNew", "overrides": { "windows": { "type": "grid", "w": 2.8, "h": 3.2, "spacing": 3.2, "sill": 0.5, "glass": "#3f5266" } } },
-    { "match": "/^(Verna and Peter Dauterive Hall|USC Iovine and Young Academy|Ginsburg Hall|Glorya Kaufman International Dance Center|Engemann Student Health Center|John Mckay Center|Ronald Tutor Hall|Popovich Hall|Ralph and Goldy Lewis Hall|Elvon and Mabel Musick Law Building|Steven and Katherine Sample Hall|Irani Hall|Elaine and Kenneth Leventhal School of Accounting|Davidson Continuing Education Center.*|Parkside .*|Our Saviors Parish & USC Caruso Catholic Center)$/", "archetype": "romanesqueNew" },
-    { "match": "University Gateway", "archetype": "romanesqueNew", "overrides": { "windows": { "ground": "shop" }, "roof": { "shape": "flat" } } },
-    { "match": "/^School of Cinematic Arts/", "archetype": "romanesqueNew", "overrides": { "wall": "#d9c6a2", "wallTop": "#e0cfae", "base": { "color": "#c4ae88" }, "cornice": { "color": "#e9dcc2" }, "windows": { "type": "arched", "frame": "#5c4a3a" } } },
-
-    { "match": "/^(Waite Phillips Hall|Taper Hall|Seeley G\\. Mudd Building|Grace Ford Salvatori Hall.*|Hoffman Hall|Olin Hall of Engineering|Vivian Hall|Frank R Seaver Science Center|Stauffer Hall|Stauffer Science Lecture Hall|Seaver Science Library|Salvatori Computer Science Center|Kaprielian Hall|Hughes Aircraft Electrical Engineering Center|Powell Hall|Annenberg School for Communication & Journalism|Bing Theater|Virginia Ramo Hall of Music|Albert S Raubenheimer Music Faculty Memorial Building|The Music Complex|Social Sciences Building|Dr\\. Joseph Medicine Crow Center for International and Public Affairs|Ahmanson Center for Biological Research|John R\\. Hubbard Hall.*|Social Work Center|Webb Tower|Marks Tower|Pardee Tower|USC Leonard Davis School of Gerontology|Heritage Hall|Lyon Recreation Center|Uytengsu Aquatics Center|Loker Hall|Kenneth and Eileen Norris Cinema Center)$/", "archetype": "modernBrick1960s" },
-    { "match": "/^(Ray and Nadine Watt Hall of Architecture and Fine Arts|Wilson Dental Library and Norris Dental Science Center|Hedco Neurosciences Building|California African American Museum|Dr\\. Theodore T\\. Alexander Science Center School|Los Angeles Fire Department Station 15|County of Los Angeles - Department of Public Social Services)$/", "archetype": "concreteModern" },
-
-    { "match": "/^(Cale|Nemirovsky|Bohnett|Cowlings|Ilium|McCarthy Honors|Irani|McMorrow) Residential College$/", "archetype": "villageGothic" },
-    { "match": "/^(Honors Dining Hall|USC Bookstores|UV One)$/", "archetype": "villageGothic" },
-
-    { "match": "Natural History Museum of Los Angeles County", "archetype": "civicBeaux", "overrides": { "wall": "#9e4f39", "wallTop": "#a65a43" } },
-    { "match": "Shrine Auditorium", "archetype": "civicBeaux", "overrides": { "wall": "#e2d2b0", "wallTop": "#e8dabb", "roof": { "shape": "flat" } } },
-    { "match": "California Science Center", "archetype": "glassModern", "overrides": { "wall": "#d8d2c6", "wallTop": "#d8d2c6" } },
-    { "match": "Lucas Museum of Narrative Art", "archetype": "glassModern", "overrides": { "wall": "#efede8", "wallTop": "#efede8", "windows": { "type": "band", "w": 6, "h": 1.2, "spacing": 6.2, "sill": 1.6 } } },
-    { "match": "/^(Samuel Oschin Air and Space Center|Space Shuttle Endeavour|SKETCH Foundation Gallery Air and Space Exhibits|Wallis Annenberg Building for Science Learning and Innovation)$/", "archetype": "glassModern" },
-
-    { "match": "/(Parking Structure|Grand Ave Structure)/", "archetype": "parkingStructure" },
-    { "match": "/(Fraternity|Sorority)/", "archetype": "craftsmanHouse" },
-    { "match": "/^(Taco Bell|Jack in the Box|ampm|Trojan Liquor|Cardinal n' Gold|Mercado la Paloma|Mardi Gras|Wellnest|The Spot|Main Office)$/", "archetype": "commercialStrip" },
-    { "match": "/(Apartments|^Tuscany$|^Icon Plaza$|^The 505$|^La Sorbonne|Gardens$|Manor|^Senior Strong$|^Student Housing$|^University of Southern California Hotel$)/", "archetype": "stuccoApartment" }
+    {
+      "match": "/^(Bovard Administration Building|Mudd Hall|Edward L Doheny Junior Memorial Library|Student Union|Bridge Hall|Physical Education Building|Allan Hancock Foundation|Montgomery Ross Fisher Building|Harris Hall|Town and Gown|Stonier Hall|Zumberge Hall)$/",
+      "archetype": "romanesque1920s"
+    },
+    {
+      "match": "Widney Alumni House",
+      "archetype": "craftsmanHouse",
+      "overrides": {
+        "wall": "#e6dcc6",
+        "wallTop": "#e6dcc6",
+        "roof": {
+          "color": "#6a5d55"
+        }
+      }
+    },
+    {
+      "match": "Ronald Tutor Campus Center",
+      "archetype": "romanesqueNew",
+      "overrides": {
+        "windows": {
+          "type": "arched",
+          "ground": "arcade"
+        },
+        "arcade": {
+          "span": 4.2,
+          "pier": 0.9,
+          "spring": 3.6,
+          "depth": 3.5,
+          "where": "all"
+        }
+      }
+    },
+    {
+      "match": "Wallis Annenberg Hall",
+      "archetype": "romanesqueNew",
+      "overrides": {
+        "windows": {
+          "type": "arched",
+          "ground": "arcade"
+        },
+        "arcade": {
+          "span": 4,
+          "pier": 0.9,
+          "spring": 3.4,
+          "depth": 3.2,
+          "where": "long"
+        }
+      }
+    },
+    {
+      "match": "Jill & Frank Fertitta Hall",
+      "archetype": "romanesqueNew",
+      "overrides": {
+        "windows": {
+          "ground": "arcade"
+        },
+        "arcade": {
+          "span": 4.2,
+          "pier": 0.9,
+          "spring": 3.6,
+          "depth": 3.4,
+          "where": "long"
+        }
+      }
+    },
+    {
+      "match": "Michelson Center for Convergent Biosciences",
+      "archetype": "romanesqueNew",
+      "overrides": {
+        "windows": {
+          "type": "grid",
+          "w": 2.4,
+          "h": 2.8,
+          "spacing": 3,
+          "sill": 0.6
+        }
+      }
+    },
+    {
+      "match": "Galen Center",
+      "archetype": "romanesqueNew",
+      "overrides": {
+        "windows": {
+          "type": "grid",
+          "w": 2.8,
+          "h": 3.2,
+          "spacing": 3.2,
+          "sill": 0.5,
+          "glass": "#3f5266"
+        }
+      }
+    },
+    {
+      "match": "/^(Verna and Peter Dauterive Hall|USC Iovine and Young Academy|Ginsburg Hall|Glorya Kaufman International Dance Center|Engemann Student Health Center|John Mckay Center|Ronald Tutor Hall|Popovich Hall|Ralph and Goldy Lewis Hall|Elvon and Mabel Musick Law Building|Steven and Katherine Sample Hall|Irani Hall|Elaine and Kenneth Leventhal School of Accounting|Davidson Continuing Education Center.*|Parkside .*|Our Saviors Parish & USC Caruso Catholic Center)$/",
+      "archetype": "romanesqueNew"
+    },
+    {
+      "match": "University Gateway",
+      "archetype": "romanesqueNew",
+      "overrides": {
+        "windows": {
+          "ground": "shop"
+        },
+        "roof": {
+          "shape": "flat"
+        }
+      }
+    },
+    {
+      "match": "/^School of Cinematic Arts/",
+      "archetype": "romanesqueNew",
+      "overrides": {
+        "wall": "#d9c6a2",
+        "wallTop": "#e0cfae",
+        "base": {
+          "color": "#c4ae88"
+        },
+        "cornice": {
+          "color": "#e9dcc2"
+        },
+        "windows": {
+          "type": "arched",
+          "frame": "#5c4a3a"
+        }
+      }
+    },
+    {
+      "match": "/^(Waite Phillips Hall|Taper Hall|Seeley G\\. Mudd Building|Grace Ford Salvatori Hall.*|Hoffman Hall|Olin Hall of Engineering|Vivian Hall|Frank R Seaver Science Center|Stauffer Hall|Stauffer Science Lecture Hall|Seaver Science Library|Salvatori Computer Science Center|Kaprielian Hall|Hughes Aircraft Electrical Engineering Center|Powell Hall|Annenberg School for Communication & Journalism|Bing Theater|Virginia Ramo Hall of Music|Albert S Raubenheimer Music Faculty Memorial Building|The Music Complex|Social Sciences Building|Dr\\. Joseph Medicine Crow Center for International and Public Affairs|Ahmanson Center for Biological Research|John R\\. Hubbard Hall.*|Social Work Center|Webb Tower|Marks Tower|Pardee Tower|USC Leonard Davis School of Gerontology|Heritage Hall|Lyon Recreation Center|Uytengsu Aquatics Center|Loker Hall|Kenneth and Eileen Norris Cinema Center)$/",
+      "archetype": "modernBrick1960s"
+    },
+    {
+      "match": "/^(Ray and Nadine Watt Hall of Architecture and Fine Arts|Wilson Dental Library and Norris Dental Science Center|Hedco Neurosciences Building|California African American Museum|Dr\\. Theodore T\\. Alexander Science Center School|Los Angeles Fire Department Station 15|County of Los Angeles - Department of Public Social Services)$/",
+      "archetype": "concreteModern"
+    },
+    {
+      "match": "/^(Cale|Nemirovsky|Bohnett|Cowlings|Ilium|McCarthy Honors|Irani|McMorrow) Residential College$/",
+      "archetype": "villageGothic"
+    },
+    {
+      "match": "/^(Honors Dining Hall|USC Bookstores|UV One)$/",
+      "archetype": "villageGothic"
+    },
+    {
+      "match": "Natural History Museum of Los Angeles County",
+      "archetype": "civicBeaux",
+      "overrides": {
+        "wall": "#9e4f39",
+        "wallTop": "#a65a43"
+      }
+    },
+    {
+      "match": "Shrine Auditorium",
+      "archetype": "civicBeaux",
+      "overrides": {
+        "wall": "#e2d2b0",
+        "wallTop": "#e8dabb",
+        "roof": {
+          "shape": "flat"
+        }
+      }
+    },
+    {
+      "match": "California Science Center",
+      "archetype": "glassModern",
+      "overrides": {
+        "wall": "#d8d2c6",
+        "wallTop": "#d8d2c6"
+      }
+    },
+    {
+      "match": "Lucas Museum of Narrative Art",
+      "archetype": "glassModern",
+      "overrides": {
+        "wall": "#efede8",
+        "wallTop": "#efede8",
+        "windows": {
+          "type": "band",
+          "w": 6,
+          "h": 1.2,
+          "spacing": 6.2,
+          "sill": 1.6
+        }
+      }
+    },
+    {
+      "match": "/^(Samuel Oschin Air and Space Center|Space Shuttle Endeavour|SKETCH Foundation Gallery Air and Space Exhibits|Wallis Annenberg Building for Science Learning and Innovation)$/",
+      "archetype": "glassModern"
+    },
+    {
+      "match": "/(Parking Structure|Grand Ave Structure)/",
+      "archetype": "parkingStructure"
+    },
+    {
+      "match": "/(Fraternity|Sorority)/",
+      "archetype": "craftsmanHouse"
+    },
+    {
+      "match": "/^(Taco Bell|Jack in the Box|ampm|Trojan Liquor|Cardinal n' Gold|Mercado la Paloma|Mardi Gras|Wellnest|The Spot|Main Office)$/",
+      "archetype": "commercialStrip"
+    },
+    {
+      "match": "/(Apartments|^Tuscany$|^Icon Plaza$|^The 505$|^La Sorbonne|Gardens$|Manor|^Senior Strong$|^Student Housing$|^University of Southern California Hotel$)/",
+      "archetype": "stuccoApartment"
+    }
   ],
-  "zones": { "campus": "uscBrick", "village": "villageGothic" },
-  "generic": ["yes", "university", "college", "school", "dormitory", "roof"],
+  "zones": {
+    "campus": "uscBrick",
+    "village": "villageGothic"
+  },
+  "generic": [
+    "yes",
+    "university",
+    "college",
+    "school",
+    "dormitory",
+    "roof"
+  ],
   "kinds": {
-    "house": "craftsmanHouse", "residential": "craftsmanHouse",
-    "apartments": "stuccoApartment", "dormitory": "stuccoApartment", "hotel": "stuccoApartment", "garage": "stuccoApartment", "garages": "stuccoApartment", "yes": "stuccoApartment",
+    "house": "craftsmanHouse",
+    "residential": "craftsmanHouse",
+    "apartments": "stuccoApartment",
+    "dormitory": "stuccoApartment",
+    "hotel": "stuccoApartment",
+    "garage": "stuccoApartment",
+    "garages": "stuccoApartment",
+    "yes": "stuccoApartment",
     "parking": "parkingStructure",
-    "commercial": "commercialStrip", "retail": "commercialStrip", "guardhouse": "commercialStrip",
-    "industrial": "industrial", "warehouse": "industrial", "shed": "industrial", "roof": "industrial", "hangar": "industrial",
-    "church": "romanesqueNew", "chapel": "romanesqueNew",
-    "civic": "civicBeaux", "museum": "civicBeaux",
-    "university": "uscBrick", "college": "uscBrick", "school": "uscBrick"
+    "commercial": "commercialStrip",
+    "retail": "commercialStrip",
+    "guardhouse": "commercialStrip",
+    "industrial": "industrial",
+    "warehouse": "industrial",
+    "shed": "industrial",
+    "roof": "industrial",
+    "hangar": "industrial",
+    "church": "romanesqueNew",
+    "chapel": "romanesqueNew",
+    "civic": "civicBeaux",
+    "museum": "civicBeaux",
+    "university": "uscBrick",
+    "college": "uscBrick",
+    "school": "uscBrick"
   },
   "default": "uscBrick"
 }
