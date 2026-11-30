@@ -46,6 +46,32 @@ test('walls stop the player', () => {
   expect(pl.pos[1]).toBeGreaterThan(-1);
 });
 
+test('toggleRide switches to riding at 7 m/s and is consumed', () => {
+  const pl = make();
+  const it = intent({ toggleRide: true, moveZ: -1 });
+  pl.step(0.1, it, 0);
+  expect(it.toggleRide).toBe(false);
+  expect(pl.anim).toBe('ride');
+  expect(pl.riding).toBe(true);
+  expect(pl.pos[1]).toBeCloseTo(-0.7);
+});
+
+test('toggling again goes back to walking', () => {
+  const pl = make();
+  pl.step(0.1, intent({ toggleRide: true }), 0);
+  pl.step(0.1, intent({ toggleRide: true, moveZ: -1 }), 0);
+  expect(pl.riding).toBe(false);
+  expect(pl.anim).toBe('walk');
+});
+
+test('riding uses a bigger collision radius', () => {
+  const wall = [[-5, -1], [5, -1], [5, -3], [-5, -3]];
+  const pl = createPlayer({ colliders: [createCollider([wall])], character: null });
+  pl.step(0.1, intent({ toggleRide: true }), 0);
+  for (let i = 0; i < 50; i++) pl.step(0.1, intent({ moveZ: -1 }), 0);
+  expect(pl.pos[1]).toBeCloseTo(-0.4, 1); // 1 m wall face + 0.6 m radius
+});
+
 test('spawn sets the start position', () => {
   const pl = createPlayer({ colliders: [], character: null, spawn: [3, 4] });
   expect(pl.pos).toEqual([3, 4]);

@@ -46,6 +46,33 @@ export function createCharacter(look) {
   hair.rotation.x = -0.25;
   body.add(hair);
 
+  // Bike, shown only while riding. Wheels along the facing direction (+z).
+  const bike = new THREE.Group();
+  const frameMat = new THREE.MeshLambertMaterial({ color: '#990000' });
+  const tyre = new THREE.MeshLambertMaterial({ color: '#1e1e1e' });
+  for (const z of [-0.55, 0.55]) {
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 6, 16), tyre);
+    wheel.rotation.y = Math.PI / 2;
+    wheel.position.set(0, 0.35, z);
+    bike.add(wheel);
+  }
+  const bar = (len, x, y, z, rx) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 5), frameMat);
+    m.position.set(x, y, z); m.rotation.x = rx;
+    bike.add(m);
+  };
+  bar(1.0, 0, 0.62, 0, Math.PI / 2); // top tube
+  bar(0.55, 0, 0.5, -0.2, 0.5); // seat tube
+  bar(0.6, 0, 0.62, 0.5, -0.35); // fork
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 5), frameMat);
+  handle.rotation.z = Math.PI / 2; handle.position.set(0, 0.95, 0.55);
+  bike.add(handle);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.26), tyre);
+  seat.position.set(0, 0.8, -0.28);
+  bike.add(seat);
+  bike.visible = false;
+  root.add(bike);
+
   let anim = 'idle', yaw = Math.PI;
 
   function setLook(l) {
@@ -59,6 +86,16 @@ export function createCharacter(look) {
 
   function setAnim(a, t) {
     anim = a;
+    bike.visible = a === 'ride';
+    if (a === 'ride') {
+      const s = Math.sin(t * 6) * 0.45;
+      body.position.set(0, 0.12, -0.2);
+      body.rotation.x = 0.25;
+      legL.rotation.x = -1.0 + s; legR.rotation.x = -1.0 - s;
+      armL.rotation.x = armR.rotation.x = -1.1;
+      return;
+    }
+    body.position.z = 0;
     const amp = a === 'run' ? 0.9 : a === 'walk' ? 0.5 : 0;
     const f = a === 'run' ? 11 : 7;
     const s = Math.sin(t * f) * amp;
@@ -77,7 +114,7 @@ export function createCharacter(look) {
       yaw += d * Math.min(1, dt * 12);
     }
     root.rotation.y = yaw;
-    setAnim(player.anim, player.t);
+    setAnim(player.anim, player.moving === false && player.anim === 'ride' ? 0 : player.t);
   }
 
   setLook(look);
