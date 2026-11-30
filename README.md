@@ -22,6 +22,7 @@ The baked files in `public/data/` are committed, so you only need this to refres
 
 ```
 npm run fetch-data   # downloads OpenStreetMap + LA County outlines into tools/cache/ (add --force to re-download)
+npm run fetch-lidar  # downloads USGS LiDAR points (~280 MB) into tools/cache/ for roof heights and shapes
 npm run bake         # writes public/data/*.json
 node tools/gzsize.mjs public/data
 ```
@@ -47,6 +48,6 @@ Without GitHub: `npx wrangler pages deploy dist` after `npm run build`.
 ## Credits
 
 - Map data © OpenStreetMap contributors (ODbL).
-- Building heights: LA County LARIAC building outlines (2014).
+- Building heights and roofs: USGS 3DEP LiDAR (CA_LosAngeles_1_B23, 2023); LA County LARIAC building outlines (2014).
 - Weather: Open-Meteo.
 - Built with three.js and Vite.
