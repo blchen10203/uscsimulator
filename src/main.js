@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createCharacter } from './player/character.js';
+import { createCollider } from './player/collision.js';
+import { createPlayer } from './player/player.js';
+import { createKeyboardControls } from './player/controls.js';
+import { createFollowCamera } from './player/camera.js';
 import { loadWorld } from './world/load.js';
 import { buildGround } from './world/ground.js';
 import { buildBuildingsMesh } from './world/buildings.js';
@@ -37,13 +41,24 @@ scene.add(buildGround(world.ground));
 scene.add(buildBuildingsMesh(world.buildings));
 scene.add(buildTrees(world.trees, world.ground, blocked));
 
-const orbit = new OrbitControls(camera, canvas);
+const DEFAULT_LOOK = { skin: '#c68a5e', hair: '#2b1d14', top: '#990000', bottom: '#2f3440', outfit: 'hoodie' };
+const character = createCharacter(DEFAULT_LOOK);
+scene.add(character.object3d);
+const buildingCollider = createCollider(world.buildings.map((b) => b.ring));
+const player = createPlayer({ colliders: [buildingCollider], character, spawn: [0, 6] });
+const keyboard = createKeyboardControls();
+const follow = createFollowCamera(camera, canvas);
+follow.snap(player.pos);
+onFrame((dt) => {
+  player.step(dt, keyboard.intent, follow.yaw);
+  follow.update(player.pos, dt);
+});
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   for (const fn of frameFns) fn(dt);
-  orbit.update();
   renderer.render(scene, camera);
+  if (import.meta.env.DEV) window.__player = player;
   if (import.meta.env.DEV) window.__calls = renderer.info.render.calls;
 });
