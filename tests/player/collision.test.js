@@ -24,6 +24,17 @@ test('seam between touching buildings ends outside both', () => {
   expect(pointInRing(p, a) || pointInRing(p, b)).toBe(false);
 });
 
+test('just inside a footprint next to a shared wall still escapes both', () => {
+  const p = createCollider([a, b]).resolve([9.9, 5], 0.35);
+  expect(pointInRing(p, a) || pointInRing(p, b)).toBe(false);
+});
+
+test('deep inside a block of touching buildings escapes to the outside', () => {
+  const c = [[0, 10], [10, 10], [10, 20], [0, 20]];
+  const p = createCollider([a, b, c]).resolve([9.5, 9.5], 0.35);
+  expect(pointInRing(p, a) || pointInRing(p, b) || pointInRing(p, c)).toBe(false);
+});
+
 test('rings far from the point are ignored by the grid', () => {
   const far = [[1000, 1000], [1010, 1000], [1010, 1010], [1000, 1010]];
   expect(createCollider([far]).resolve([1005, 1005], 0.35)).not.toEqual([1005, 1005]);

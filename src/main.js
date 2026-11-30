@@ -23,6 +23,7 @@ import { createMinimap } from './ui/minimap.js';
 import { areaAt, createAreaTitle } from './ui/areaTitle.js';
 import { createSettings } from './ui/settings.js';
 import { createFooter } from './ui/footer.js';
+import { showLoadError } from './ui/loading.js';
 import { pointInRing } from './shared/geometry.js';
 import { createOfflineNet, playerId } from './net/net.js';
 import { makeState, createSendTicker } from './net/state.js';
@@ -34,13 +35,19 @@ const dev = (k) => (import.meta.env.DEV ? params.get(k) : null);
 const canvas = document.getElementById('game');
 const ui = document.getElementById('ui');
 const coarse = matchMedia('(pointer: coarse)').matches;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse });
+} catch (e) {
+  showLoadError("Your browser can't show 3D here (WebGL is off or unsupported).");
+  throw e;
+}
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 2500);
 createFooter(ui);
 
 function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setSize(innerWidth, innerHeight); // CSS size too: 100vh is wrong on phones with a toolbar
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
@@ -48,7 +55,13 @@ addEventListener('resize', resize);
 resize();
 
 // World
-const world = await loadWorld();
+let world;
+try {
+  world = await loadWorld();
+} catch (e) {
+  showLoadError("Couldn't load the campus. Tap to retry.");
+  throw e;
+}
 const blocked = (p) => world.buildings.some((b) => pointInRing(p, b.ring));
 scene.add(buildGround(world.ground));
 const landmarks = placeLandmarks(world.buildings);

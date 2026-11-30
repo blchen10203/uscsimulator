@@ -50,7 +50,33 @@ export function createCollider(rings, cellSize = 20) {
       }
       if (!moved) break;
     }
+    if (insideAny([x, z], r)) return escape([x, z], r) ?? [x, z];
     return [x, z];
+  }
+
+  function insideAny(q, r) {
+    for (const idx of nearby(q, r)) if (pointInRing(q, rings[idx])) return true;
+    return false;
+  }
+
+  function free(q, r) {
+    for (const idx of nearby(q, r)) {
+      if (pointInRing(q, rings[idx]) || closestPointOnRing(q, rings[idx]).dist < r - 1e-6) return false;
+    }
+    return true;
+  }
+
+  // Pushing ring by ring can bounce between buildings that share a wall. Rare, so search
+  // outward in widening circles for the nearest spot that is clear of every footprint.
+  function escape([x, z], r) {
+    for (let d = 0.5; d <= 80; d += 0.5) {
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        const q = [x + Math.cos(a) * d, z + Math.sin(a) * d];
+        if (free(q, r)) return q;
+      }
+    }
+    return null;
   }
 
   return { resolve };

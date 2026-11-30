@@ -1,4 +1,5 @@
 import { OUTFITS } from '../player/character.js';
+import { storage as defaultStorage } from '../shared/storage.js';
 
 const KEY = 'usc-sim.look.v1';
 export const DEFAULT_LOOK = { skin: '#c68a5e', hair: '#2b1d14', top: '#990000', bottom: '#2f3440', outfit: 'hoodie' };
@@ -13,7 +14,7 @@ const SWATCHES = {
 const LABELS = { skin: 'Skin', hair: 'Hair', top: 'Top', bottom: 'Bottom', outfit: 'Outfit' };
 
 // Each field is checked on its own: a bad field falls back to its default, good ones are kept.
-export function loadLook(storage = globalThis.localStorage) {
+export function loadLook(storage = defaultStorage()) {
   let raw;
   try { raw = JSON.parse(storage?.getItem(KEY) ?? 'null'); } catch { raw = null; }
   return sanitizeLook(raw);
@@ -28,7 +29,7 @@ export function sanitizeLook(raw) {
   return look;
 }
 
-export function saveLook(look, storage = globalThis.localStorage) {
+export function saveLook(look, storage = defaultStorage()) {
   try { storage?.setItem(KEY, JSON.stringify(look)); } catch { /* private mode / storage full: keep playing */ }
 }
 

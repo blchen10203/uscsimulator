@@ -1,15 +1,17 @@
+import { storage } from '../shared/storage.js';
+
 const KEY = 'usc-sim.settings.v1';
 
-export function loadSettings(storage = globalThis.localStorage, coarse = false) {
+export function loadSettings(store = storage(), coarse = false) {
   let raw;
-  try { raw = JSON.parse(storage?.getItem(KEY) ?? 'null'); } catch { raw = null; }
+  try { raw = JSON.parse(store?.getItem(KEY) ?? 'null'); } catch { raw = null; }
   const quality = raw?.quality === 'low' || raw?.quality === 'high' ? raw.quality : coarse ? 'low' : 'high';
   return { quality };
 }
 
 // Gear button + panel with a graphics quality toggle.
 export function createSettings(root, coarse) {
-  const settings = loadSettings(globalThis.localStorage, coarse);
+  const settings = loadSettings(storage(), coarse);
   const listeners = [];
   const gear = document.createElement('button');
   gear.type = 'button';
@@ -32,7 +34,7 @@ export function createSettings(root, coarse) {
     const q = e.target.closest('[data-q]')?.dataset.q;
     if (q) {
       settings.quality = q;
-      try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* ignore */ }
+      try { storage()?.setItem(KEY, JSON.stringify(settings)); } catch { /* ignore */ }
       mark();
       listeners.forEach((cb) => cb(settings));
     } else if (e.target.closest('.close')) panel.hidden = true;
