@@ -1,6 +1,7 @@
 // Rings are open arrays of [x, z]; the first point is not repeated at the end.
 
-function signedArea(ring) {
+// Positive when the ring runs x→z (clockwise seen from above with z pointing south).
+export function signedArea(ring) {
   let a = 0;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     a += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
