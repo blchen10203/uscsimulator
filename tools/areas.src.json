@@ -1,0 +1,13 @@
+{
+  "_note": "Hand-drawn, approximate named zones in [lon, lat]. First match wins, so specific places come before big ones.",
+  "areas": [
+    { "name": "Hahn Plaza", "sub": "Central Campus", "ring": [[-118.2861, 34.0203], [-118.2849, 34.0203], [-118.2849, 34.0210], [-118.2861, 34.0210]] },
+    { "name": "Alumni Park", "sub": "Central Campus", "ring": [[-118.2858, 34.0196], [-118.2843, 34.0196], [-118.2843, 34.0203], [-118.2858, 34.0203]] },
+    { "name": "McCarthy Quad", "sub": "Central Campus", "ring": [[-118.2843, 34.0205], [-118.2826, 34.0205], [-118.2826, 34.0219], [-118.2843, 34.0219]] },
+    { "name": "Trousdale Parkway", "sub": "Central Campus", "ring": [[-118.2859, 34.0186], [-118.2848, 34.0186], [-118.2848, 34.0250], [-118.2859, 34.0250]] },
+    { "name": "USC Village", "sub": "North Campus", "ring": [[-118.2880, 34.0256], [-118.2826, 34.0256], [-118.2826, 34.0282], [-118.2880, 34.0282]] },
+    { "name": "Jefferson Blvd", "sub": "North Edge", "ring": [[-118.2920, 34.0248], [-118.2775, 34.0248], [-118.2775, 34.0256], [-118.2920, 34.0256]] },
+    { "name": "Exposition Park", "sub": "South Edge", "ring": [[-118.2920, 34.0160], [-118.2775, 34.0160], [-118.2775, 34.0184], [-118.2920, 34.0184]] },
+    { "name": "University Park", "sub": "USC", "ring": [[-118.2920, 34.0160], [-118.2775, 34.0160], [-118.2775, 34.0285], [-118.2920, 34.0285]] }
+  ]
+}
