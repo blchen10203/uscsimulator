@@ -16,5 +16,23 @@ test('LA height (feet) used when its centroid falls inside the footprint', () =>
 test('building with levels=4 and no LA match gets h=14', () => expect(assignHeights([b({ levels: 4 })], [])[0].h).toBe(14));
 test('building with no height info and no LA match gets h=8', () => expect(assignHeights([b()], [])[0].h).toBe(8));
 test('LA courtyards and zero heights are ignored', () => expect(assignHeights([b()], [la(0)])[0].h).toBe(8));
-test('output keeps only id, name, h, ring', () =>
-  expect(Object.keys(assignHeights([b()], [])[0]).sort()).toEqual(['h', 'id', 'name', 'ring']));
+test('output keeps only id, name, kind, h, ring when there is no roof', () =>
+  expect(Object.keys(assignHeights([b({ kind: 'yes' })], [])[0]).sort()).toEqual(['h', 'id', 'kind', 'name', 'ring']));
+
+const roof = { top: 24, eave: 18, shape: 'hip', ridgeDeg: 10, pitchDeg: 25 };
+test('LiDAR top beats LA County and the roof is kept', () => {
+  const out = assignHeights([b()], [la(60)], [roof])[0];
+  expect(out.h).toBe(24);
+  expect(out.roof).toEqual({ eave: 18, shape: 'hip', ridgeDeg: 10, pitchDeg: 25 });
+});
+test('OSM height still wins over LiDAR, roof kept when they roughly agree', () => {
+  const out = assignHeights([b({ height: 22 })], [], [roof])[0];
+  expect(out.h).toBe(22);
+  expect(out.roof.shape).toBe('hip');
+});
+test('LiDAR that disagrees wildly with OSM height is dropped', () => {
+  const out = assignHeights([b({ height: 60 })], [], [roof])[0];
+  expect(out.h).toBe(60);
+  expect(out.roof).toBeUndefined();
+});
+test('no LiDAR (null) falls back to the old chain', () => expect(assignHeights([b()], [la(60)], [null])[0].h).toBeCloseTo(18.3, 1));

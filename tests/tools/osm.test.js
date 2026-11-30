@@ -11,7 +11,7 @@ const osm = (...elements) => ({ elements });
 test('building way becomes local ring without closing point', () => {
   const { buildings } = parseOsm(osm(way(1, { building: 'yes', name: 'Hall' }, sq(-118.285, 34.02))));
   expect(buildings).toHaveLength(1);
-  expect(buildings[0]).toMatchObject({ id: 'w1', name: 'Hall' });
+  expect(buildings[0]).toMatchObject({ id: 'w1', name: 'Hall', kind: 'yes' });
   expect(buildings[0].ring).toHaveLength(4);
   const [x, z] = toLocal(-118.285, 34.02);
   expect(buildings[0].ring[0][0]).toBeCloseTo(x, 1);

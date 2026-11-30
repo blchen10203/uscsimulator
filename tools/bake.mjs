@@ -2,6 +2,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { parseOsm } from './lib/osm.js';
 import { assignHeights } from './lib/heights.js';
+import { readLidar } from './lib/lidar.js';
+import { fitRoof } from './lib/roofs.js';
 import { toLocal } from '../src/shared/project.js';
 import { pointInRing, ringCentroid } from '../src/shared/geometry.js';
 
@@ -21,11 +23,32 @@ const named = raw.elements
 const hand = (await read('./areas.src.json')).areas;
 const areas = [...named, ...hand];
 
-// shortcut: USC Village (2017) is newer than the LA County outlines and OSM lacks most of its heights,
-// so un-measured Village buildings default to 18 m (about five storeys). Drop once OSM has real heights.
+// LiDAR roofs: index points in 20 m cells so each building only looks at points near it.
+const lidar = await readLidar(new URL('./cache/lidar.bin', import.meta.url));
+const CELL = 20, cells = new Map();
+for (let i = 0; i < lidar.length; i += 4) {
+  const k = `${Math.floor(lidar[i] / CELL)},${Math.floor(lidar[i + 1] / CELL)}`;
+  if (!cells.has(k)) cells.set(k, []);
+  cells.get(k).push(i);
+}
+function near(ring, pad = 16) {
+  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+  const out = [];
+  for (let cx = Math.floor((Math.min(...xs) - pad) / CELL); cx <= Math.floor((Math.max(...xs) + pad) / CELL); cx++)
+    for (let cz = Math.floor((Math.min(...zs) - pad) / CELL); cz <= Math.floor((Math.max(...zs) + pad) / CELL); cz++)
+      for (const i of cells.get(`${cx},${cz}`) || []) out.push(lidar[i], lidar[i + 1], lidar[i + 2], lidar[i + 3]);
+  return Float32Array.from(out);
+}
+const roofs = osm.buildings.map((b) => fitRoof(b.ring, near(b.ring)));
+
+// shortcut: USC Village (2017) is newer than the LA County outlines; without LiDAR or OSM heights,
+// Village buildings default to 18 m (about five storeys).
 const village = hand.find((a) => a.name === 'USC Village').ring;
-const buildings = assignHeights(osm.buildings, la).map((b, i) =>
-  !(osm.buildings[i].height > 0) && b.h < 15 && pointInRing(ringCentroid(b.ring), village) ? { ...b, h: 18 } : b);
+const buildings = assignHeights(osm.buildings, la, roofs).map((b, i) =>
+  !(osm.buildings[i].height > 0) && !roofs[i] && b.h < 15 && pointInRing(ringCentroid(b.ring), village) ? { ...b, h: 18 } : b);
+const shapes = {};
+for (const b of buildings) shapes[b.roof?.shape || 'none'] = (shapes[b.roof?.shape || 'none'] || 0) + 1;
+console.log('roofs', JSON.stringify(shapes));
 
 const files = {
   'buildings.json': { v: 1, buildings },

@@ -67,7 +67,7 @@ export function parseOsm(json) {
       const rings = e.type === 'relation' ? stitch(e.members || []).map(toRing) : [toRing(e.geometry)];
       const id = (e.type === 'relation' ? 'r' : 'w') + e.id;
       rings.filter(Boolean).forEach((ring, i) => out.buildings.push({
-        id: i ? `${id}_${i}` : id, name: t.name || null, levels: num(t['building:levels']), height: num(t.height), ring,
+        id: i ? `${id}_${i}` : id, name: t.name || null, kind: t.building, levels: num(t['building:levels']), height: num(t.height), ring,
       }));
       continue;
     }
