@@ -8,11 +8,16 @@ const read = async (p) => JSON.parse(await readFile(new URL(p, import.meta.url),
 const OUT = new URL('../public/data/', import.meta.url);
 const round = (v) => Math.round(v * 10) / 10 || 0;
 
-const osm = parseOsm(await read('./cache/osm.json'));
+const raw = await read('./cache/osm.json');
+const osm = parseOsm(raw);
 const la = (await read('./cache/la-buildings.geojson')).features;
-const areas = (await read('./areas.src.json')).areas.map(({ name, sub, ring }) => ({
-  name, sub, ring: ring.map(([lon, lat]) => toLocal(lon, lat).map(round)),
-}));
+
+// Named open spaces from OSM first (most specific), then the hand-drawn zones.
+const isPlace = (t) => /^(park|pitch|garden)$/.test(t.leisure || '') || t.landuse === 'grass' || t.place === 'square' || (t.highway === 'pedestrian' && t.area === 'yes') || t.landcover === 'grass';
+const named = raw.elements
+  .filter((e) => e.type === 'way' && e.tags?.name && !e.tags.building && isPlace(e.tags) && e.geometry?.length >= 4)
+  .map((e) => ({ name: e.tags.name, sub: /Exposition|Rose Garden/i.test(e.tags.name) ? 'Exposition Park' : 'USC', ring: e.geometry.slice(0, -1).map((p) => toLocal(p.lon, p.lat).map(round)) }));
+const areas = [...named, ...(await read('./areas.src.json')).areas];
 
 const files = {
   'buildings.json': { v: 1, buildings: assignHeights(osm.buildings, la) },

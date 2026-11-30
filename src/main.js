@@ -10,6 +10,7 @@ import { loadWorld } from './world/load.js';
 import { buildGround } from './world/ground.js';
 import { buildBuildingsMesh } from './world/buildings.js';
 import { buildTrees } from './world/trees.js';
+import { placeLandmarks } from './world/landmarks/index.js';
 import { createLighting } from './sky/lighting.js';
 import { devClock, laTime } from './sky/sun.js';
 import { fetchWeather } from './sky/weather.js';
@@ -41,7 +42,9 @@ resize();
 const world = await loadWorld();
 const blocked = (p) => world.buildings.some((b) => pointInRing(p, b.ring));
 scene.add(buildGround(world.ground));
-const buildingsGroup = buildBuildingsMesh(world.buildings);
+const landmarks = placeLandmarks(world.buildings);
+scene.add(landmarks.group);
+const buildingsGroup = buildBuildingsMesh(world.buildings, { skipIds: landmarks.replacedIds });
 scene.add(buildingsGroup);
 const treesGroup = buildTrees(world.trees, world.ground, blocked);
 scene.add(treesGroup);
@@ -52,7 +55,7 @@ const lighting = createLighting(scene, { lampMaterial: treesGroup.userData.lampM
 const DEFAULT_LOOK = { skin: '#c68a5e', hair: '#2b1d14', top: '#990000', bottom: '#2f3440', outfit: 'hoodie' };
 const character = createCharacter(DEFAULT_LOOK);
 scene.add(character.object3d);
-const buildingCollider = createCollider(world.buildings.map((b) => b.ring));
+const buildingCollider = createCollider([...world.buildings.map((b) => b.ring), ...landmarks.extraRings]);
 const player = createPlayer({ colliders: [buildingCollider], character, spawn: [0, 6] });
 const keyboard = createKeyboardControls();
 const follow = createFollowCamera(camera, canvas);
@@ -87,8 +90,16 @@ onFrame((dt) => {
 });
 
 const clock = new THREE.Clock();
-if (import.meta.env.DEV) Object.assign(window, { __player: player, __renderer: renderer, __lighting: lighting });
+let frozen = false; // dev-only: __look() pauses the loop so a camera shot can be inspected
+if (import.meta.env.DEV) {
+  Object.assign(window, {
+    __player: player, __renderer: renderer, __lighting: lighting, __follow: follow,
+    __look: (p, t) => { frozen = true; camera.position.set(...p); camera.lookAt(...t); renderer.render(scene, camera); },
+    __resume: () => { frozen = false; },
+  });
+}
 renderer.setAnimationLoop(() => {
+  if (frozen) return;
   const dt = clock.getDelta();
   for (const fn of frameFns) fn(dt);
   renderer.render(scene, camera);
