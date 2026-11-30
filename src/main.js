@@ -42,6 +42,8 @@ try {
   showLoadError("Your browser can't show 3D here (WebGL is off or unsupported).");
   throw e;
 }
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 2500);
 createFooter(ui);
@@ -63,17 +65,22 @@ try {
   throw e;
 }
 const blocked = (p) => world.buildings.some((b) => pointInRing(p, b.ring));
-scene.add(buildGround(world.ground));
+const shadows = (obj, cast, receive) => obj.traverse((o) => { if (o.isMesh) { o.castShadow = cast; o.receiveShadow = receive; } });
+const groundGroup = buildGround(world.ground);
+shadows(groundGroup, false, true);
+scene.add(groundGroup);
 const landmarks = placeLandmarks(world.buildings);
+shadows(landmarks.group, true, true);
 scene.add(landmarks.group);
 const buildingsGroup = buildBuildingsMesh(world.buildings, { styles: world.styles, skipIds: landmarks.replacedIds });
 scene.add(buildingsGroup);
 const treesGroup = buildTrees(world.trees, world.ground, blocked);
+shadows(treesGroup, true, false);
 scene.add(treesGroup);
 
 // Sky
 const now = devClock(dev('time'));
-const lighting = createLighting(scene, { lampMaterial: treesGroup.userData.lampMaterial, litWindows: buildingsGroup.userData.litWindows });
+const lighting = createLighting(scene, { lampMaterial: treesGroup.userData.lampMaterial, setNight: buildingsGroup.userData.setNight });
 lighting.update(now());
 const effects = createWeatherEffects(scene, camera, { drops: 3000 });
 const hud = createHud(ui);
@@ -90,6 +97,7 @@ setInterval(refreshWeather, 15 * 60 * 1000);
 // Player
 const look = loadLook();
 const character = createCharacter(look);
+shadows(character.object3d, true, false);
 scene.add(character.object3d);
 const buildingCollider = createCollider([...world.buildings.map((b) => b.ring), ...landmarks.extraRings]);
 const player = createPlayer({ colliders: [buildingCollider, createBoundsCollider(boundsRing())], character, spawn: [0, 6] });
@@ -113,6 +121,7 @@ const settings = createSettings(ui, coarse);
 const applyQuality = ({ quality }) => {
   renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'low' ? 1 : coarse ? 1.5 : 2));
   effects.setDrops(quality === 'low' ? 1000 : 3000);
+  lighting.setShadows(quality === 'high');
   resize();
 };
 applyQuality(settings);
@@ -171,7 +180,7 @@ const clock = new THREE.Clock();
 let frozen = false; // dev-only: __look() pauses the loop so a camera shot can be inspected
 if (import.meta.env.DEV) {
   Object.assign(window, {
-    __player: player, __follow: follow, __setState: setState, __renderer: renderer,
+    __player: player, __follow: follow, __setState: setState, __renderer: renderer, __scene: scene,
     __look: (p, tg) => { frozen = true; camera.position.set(...p); camera.lookAt(...tg); renderer.render(scene, camera); },
     __step: (n = 1) => { for (let i = 0; i < n; i++) frame(1 / 30); renderer.render(scene, camera); },
     __resume: () => { frozen = false; },

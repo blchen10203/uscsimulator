@@ -68,7 +68,7 @@ export function createFacadeMaterial() {
   diffuseColor.rgb = mix(diffuseColor.rgb, vFrame, fs.y);
   float facadeLit = fs.x * fs.z;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  totalEmissiveRadiance += uNight * facadeLit * vec3(1.0, 0.78, 0.45) * 1.3;`);
+  totalEmissiveRadiance += uNight * facadeLit * vec3(1.0, 0.72, 0.38) * 0.95;`);
   };
   m.customProgramCacheKey = () => 'facade';
   m.userData.uniforms = uniforms;

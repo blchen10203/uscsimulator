@@ -25,7 +25,7 @@ export function createSettings(root, coarse) {
     <div class="row"><span class="label">Graphics</span><div class="chips">
       <button type="button" class="chip" data-q="low">low</button><button type="button" class="chip" data-q="high">high</button>
     </div></div>
-    <p class="about">Map data © OpenStreetMap contributors. Building heights: LA County. Weather: Open-Meteo.</p>
+    <p class="about">Map data © OpenStreetMap contributors. Building heights: USGS 3DEP LiDAR, LA County. Weather: Open-Meteo.</p>
     <button type="button" class="btn close">Close</button>`;
   root.append(gear, panel);
   const mark = () => panel.querySelectorAll('[data-q]').forEach((b) => b.classList.toggle('on', b.dataset.q === settings.quality));
