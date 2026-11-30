@@ -1,0 +1,8 @@
+// Cloudflare Workers static-assets deploy: serves the Vite build in dist/ (no server code).
+{
+  "name": "uscsimulator",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./dist"
+  }
+}

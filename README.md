@@ -36,6 +36,8 @@ node tools/gzsize.mjs public/data
 2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick the repo.
 3. Build command `npm run build`, output directory `dist`. Every push to the main branch deploys.
 
+If Cloudflare sets the repo up as a **Worker** instead (deploy command `npx wrangler deploy`), that works too: `wrangler.jsonc` tells it to serve `dist/` as static files. Keep the build command `npm run build`.
+
 Without GitHub: `npx wrangler pages deploy dist` after `npm run build`.
 
 ## Multiplayer later
