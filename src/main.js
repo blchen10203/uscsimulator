@@ -11,6 +11,7 @@ import { buildGround } from './world/ground.js';
 import { buildBuildingsMesh } from './world/buildings.js';
 import { buildTrees } from './world/trees.js';
 import { placeLandmarks } from './world/landmarks/index.js';
+import { boundsRing, createBoundsCollider } from './world/bounds.js';
 import { createLighting } from './sky/lighting.js';
 import { devClock, laTime } from './sky/sun.js';
 import { fetchWeather } from './sky/weather.js';
@@ -51,12 +52,13 @@ scene.add(treesGroup);
 
 const now = devClock(dev('time'));
 const lighting = createLighting(scene, { lampMaterial: treesGroup.userData.lampMaterial, litWindows: buildingsGroup.userData.litWindows });
+lighting.update(now());
 
 const DEFAULT_LOOK = { skin: '#c68a5e', hair: '#2b1d14', top: '#990000', bottom: '#2f3440', outfit: 'hoodie' };
 const character = createCharacter(DEFAULT_LOOK);
 scene.add(character.object3d);
 const buildingCollider = createCollider([...world.buildings.map((b) => b.ring), ...landmarks.extraRings]);
-const player = createPlayer({ colliders: [buildingCollider], character, spawn: [0, 6] });
+const player = createPlayer({ colliders: [buildingCollider, createBoundsCollider(boundsRing())], character, spawn: [0, 6] });
 const keyboard = createKeyboardControls();
 const follow = createFollowCamera(camera, canvas);
 follow.snap(player.pos);

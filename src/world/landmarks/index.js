@@ -6,8 +6,11 @@ import doheny from './doheny.js';
 import bovard from './bovard.js';
 import mudd from './mudd.js';
 import leavey from './leavey.js';
+import villageClockTower from './villageClockTower.js';
+import coliseum from './coliseum.js';
+import { dohenyFountain, villageFountain } from './fountain.js';
 
-export const LANDMARKS = [tommyTrojan, doheny, bovard, mudd, leavey];
+export const LANDMARKS = [tommyTrojan, doheny, bovard, mudd, leavey, villageClockTower, dohenyFountain, villageFountain, coliseum];
 
 // Centre, size and angle of a footprint's bounding box along its longest edge.
 function frame(ring) {
@@ -32,11 +35,13 @@ export function placeLandmarks(buildings, landmarks = LANDMARKS) {
       ctx = { ring: b.ring, height: b.h, ...frame(b.ring) };
       replacedIds.add(b.id);
     } else {
-      ctx = { ring: null, height: null, angle: 0, centroid: toLocal(...lm.at), size: null };
+      ctx = { ring: null, height: null, angle: 0, centroid: lm.local || toLocal(...lm.at), size: null };
     }
     // Of the four sides, turn the model's front (+z) to the one facing `face`; a quarter turn swaps width and depth.
     let ry = -ctx.angle;
-    if (lm.face) {
+    if (lm.face && !ctx.ring) {
+      ry = Math.atan2(lm.face[0] - ctx.centroid[0], lm.face[1] - ctx.centroid[1]); // point landmarks turn exactly
+    } else if (lm.face) {
       let best = -Infinity, bestK = 0;
       for (let k = 0; k < 4; k++) {
         const r = -ctx.angle + (k * Math.PI) / 2;
