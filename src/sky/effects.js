@@ -25,9 +25,12 @@ export function createWeatherEffects(scene, camera, { drops = 3000 } = {}) {
   let condition = 'clear';
   let fogFar = FOG_FAR.clear;
   let first = true;
+  let active = drops;
 
   return {
     get condition() { return condition; },
+    // Quality setting: draw only the first n drops.
+    setDrops(n) { active = Math.min(n, drops); geom.setDrawRange(0, active * 2); },
     // The first call applies instantly; later changes fade in.
     set(c) {
       condition = c in DIM ? c : 'clear';
@@ -40,7 +43,7 @@ export function createWeatherEffects(scene, camera, { drops = 3000 } = {}) {
       scene.fog.near = Math.min(60, fogFar * 0.3);
       if (!rain.visible) return;
       const { x, y, z } = camera.position;
-      for (let i = 0; i < drops; i++) {
+      for (let i = 0; i < active; i++) {
         let fy = offs[i * 3 + 1] - dt * 18;
         if (fy < 0) fy += H;
         offs[i * 3 + 1] = fy;

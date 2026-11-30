@@ -17,20 +17,24 @@ import { devClock, laTime } from './sky/sun.js';
 import { fetchWeather } from './sky/weather.js';
 import { createWeatherEffects, DIM } from './sky/effects.js';
 import { createHud } from './ui/hud.js';
+import { createTitle } from './ui/title.js';
+import { loadLook, createCustomisePanel } from './ui/customise.js';
+import { createMinimap } from './ui/minimap.js';
+import { areaAt, createAreaTitle } from './ui/areaTitle.js';
+import { createSettings } from './ui/settings.js';
+import { createFooter } from './ui/footer.js';
 import { pointInRing } from './shared/geometry.js';
 
 const params = new URLSearchParams(location.search);
 const dev = (k) => (import.meta.env.DEV ? params.get(k) : null);
 
 const canvas = document.getElementById('game');
+const ui = document.getElementById('ui');
 const coarse = matchMedia('(pointer: coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse });
-renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 2500);
-
-const frameFns = [];
-const onFrame = (fn) => frameFns.push(fn);
+createFooter(ui);
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -40,6 +44,7 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
+// World
 const world = await loadWorld();
 const blocked = (p) => world.buildings.some((b) => pointInRing(p, b.ring));
 scene.add(buildGround(world.ground));
@@ -50,23 +55,12 @@ scene.add(buildingsGroup);
 const treesGroup = buildTrees(world.trees, world.ground, blocked);
 scene.add(treesGroup);
 
+// Sky
 const now = devClock(dev('time'));
 const lighting = createLighting(scene, { lampMaterial: treesGroup.userData.lampMaterial, litWindows: buildingsGroup.userData.litWindows });
 lighting.update(now());
-
-const DEFAULT_LOOK = { skin: '#c68a5e', hair: '#2b1d14', top: '#990000', bottom: '#2f3440', outfit: 'hoodie' };
-const character = createCharacter(DEFAULT_LOOK);
-scene.add(character.object3d);
-const buildingCollider = createCollider([...world.buildings.map((b) => b.ring), ...landmarks.extraRings]);
-const player = createPlayer({ colliders: [buildingCollider, createBoundsCollider(boundsRing())], character, spawn: [0, 6] });
-const keyboard = createKeyboardControls();
-const follow = createFollowCamera(camera, canvas);
-follow.snap(player.pos);
-if (coarse) createTouchControls(canvas, keyboard.intent, follow);
-
-const ui = document.getElementById('ui');
+const effects = createWeatherEffects(scene, camera, { drops: 3000 });
 const hud = createHud(ui);
-const effects = createWeatherEffects(scene, camera, { drops: coarse ? 1000 : 3000 });
 async function refreshWeather() {
   const forced = dev('weather');
   const w = forced ? { condition: forced, tempF: null } : await fetchWeather();
@@ -77,32 +71,88 @@ async function refreshWeather() {
 refreshWeather(); // not awaited: the game starts with clear weather and catches up
 setInterval(refreshWeather, 15 * 60 * 1000);
 
-let lightTimer = Infinity;
-onFrame((dt) => {
-  player.step(dt, keyboard.intent, follow.yaw);
-  follow.update(player.pos, dt);
+// Player
+const look = loadLook();
+const character = createCharacter(look);
+scene.add(character.object3d);
+const buildingCollider = createCollider([...world.buildings.map((b) => b.ring), ...landmarks.extraRings]);
+const player = createPlayer({ colliders: [buildingCollider, createBoundsCollider(boundsRing())], character, spawn: [0, 6] });
+character.update(player, 0);
+const keyboard = createKeyboardControls();
+const follow = createFollowCamera(camera, canvas);
+if (coarse) createTouchControls(canvas, keyboard.intent, follow);
+
+// UI
+const minimap = createMinimap(ui, world.buildings, world.ground);
+const areaTitle = createAreaTitle(ui);
+const settings = createSettings(ui, coarse);
+const applyQuality = ({ quality }) => {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'low' ? 1 : coarse ? 1.5 : 2));
+  effects.setDrops(quality === 'low' ? 1000 : 3000);
+  resize();
+};
+applyQuality(settings);
+settings.onChange(applyQuality);
+
+let state;
+const setState = (s) => { state = s; document.body.dataset.state = s; };
+const title = createTitle(ui, {
+  onPlay: () => { setState('play'); follow.yaw = 0; follow.snap(player.pos); },
+  onCustomise: () => { setState('customise'); panel.show(); },
+});
+const panel = createCustomisePanel(ui, look, {
+  onChange: (l) => character.setLook(l),
+  onDone: () => { panel.hide(); setState('title'); },
+});
+setState('title');
+document.getElementById('loading')?.remove();
+
+// Loop
+let lightTimer = Infinity, mapTimer = 0, t = 0;
+function frame(dt) {
+  t += dt;
+  if (state === 'play') {
+    player.step(dt, keyboard.intent, follow.yaw);
+    follow.update(player.pos, dt);
+    if ((mapTimer += dt) > 0.1) {
+      mapTimer = 0;
+      const area = areaAt(player.pos, world.areas);
+      minimap.update(player.pos, player.heading);
+      minimap.setArea(area);
+      areaTitle.update(area);
+    }
+  } else if (state === 'title') {
+    const a = t * 0.05;
+    camera.position.set(Math.sin(a) * 70, 45, 10 + Math.cos(a) * 70);
+    camera.lookAt(0, 10, -15);
+  } else {
+    const [x, z] = player.pos;
+    camera.position.set(x, 1.2, z - 4.4); // in front of the character (who faces north), framed high above the panel
+    camera.lookAt(x, -0.6, z);
+    character.setAnim('idle', t);
+  }
   effects.update(dt);
   lighting.state.focus.set(player.pos[0], 0, player.pos[1]);
   if ((lightTimer += dt) > 1) {
     lightTimer = 0;
-    const t = now();
-    lighting.update(t);
-    hud.setTime(laTime(t));
+    const d = now();
+    lighting.update(d);
+    hud.setTime(laTime(d));
   }
-});
+}
 
 const clock = new THREE.Clock();
 let frozen = false; // dev-only: __look() pauses the loop so a camera shot can be inspected
 if (import.meta.env.DEV) {
   Object.assign(window, {
-    __player: player, __renderer: renderer, __lighting: lighting, __follow: follow,
-    __look: (p, t) => { frozen = true; camera.position.set(...p); camera.lookAt(...t); renderer.render(scene, camera); },
+    __player: player, __follow: follow, __setState: setState,
+    __look: (p, tg) => { frozen = true; camera.position.set(...p); camera.lookAt(...tg); renderer.render(scene, camera); },
+    __step: (n = 1) => { for (let i = 0; i < n; i++) frame(1 / 30); renderer.render(scene, camera); },
     __resume: () => { frozen = false; },
   });
 }
 renderer.setAnimationLoop(() => {
   if (frozen) return;
-  const dt = clock.getDelta();
-  for (const fn of frameFns) fn(dt);
+  frame(Math.min(clock.getDelta(), 0.25));
   renderer.render(scene, camera);
 });
