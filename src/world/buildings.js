@@ -42,6 +42,31 @@ function pushHipRoof(t, ring, h, color) {
   t.flat(inner, h + rh, color);
 }
 
+const GLASS = new THREE.Color('#5d6b7c');
+const WARM = new THREE.Color('#ffd58a');
+
+// One glass band per floor per wall; about half of them get a lit twin for night.
+function pushWindowBands(day, lit, ring, h, id) {
+  if (h < 5) return;
+  ring = orient(ring);
+  const floors = Math.min(8, Math.floor((h - 1.5) / 3.5));
+  for (let i = 0; i < ring.length; i++) {
+    const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length];
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 4) continue;
+    const ux = (bx - ax) / len, uz = (bz - az) / len, nx = -uz, nz = ux;
+    const sx = ax + ux * 1, sz = az + uz * 1, ex = bx - ux * 1, ez = bz - uz * 1;
+    for (let f = 0; f < floors; f++) {
+      const y0 = 1.4 + f * 3.5, y1 = y0 + 1.1;
+      if (y1 > h - 0.6) break;
+      const o = 0.05;
+      const quad = (t, c, off) => t.quad([sx + nx * off, y0, sz + nz * off], [ex + nx * off, y0, ez + nz * off], [ex + nx * off, y1, ez + nz * off], [sx + nx * off, y1, sz + nz * off], c, [nx, 0, nz]);
+      quad(day, GLASS, o);
+      if (hash(`${id}:${i}:${f}`) < 0.55) quad(lit, WARM, o * 2);
+    }
+  }
+}
+
 export function extrudeFootprint(ring, h) {
   const t = new Tris();
   const c = new THREE.Color(1, 1, 1);
@@ -50,10 +75,13 @@ export function extrudeFootprint(ring, h) {
 }
 
 // All buildings in one vertex-coloured mesh: one draw call.
-export function buildBuildingsMesh(buildings, { skipIds = new Set() } = {}) {
+// group.userData.litWindows is the night-only mesh (hidden by day).
+export function buildBuildingsMesh(buildings, { skipIds = new Set(), windows = true } = {}) {
   const t = new Tris();
+  const day = new Tris(), lit = new Tris();
   for (const b of buildings) {
     if (skipIds.has(b.id)) continue;
+    if (windows) pushWindowBands(day, lit, b.ring, b.h, b.id);
     const r = hash(b.id);
     const wall = (r < 0.7 ? PALETTE.brick : PALETTE.sandstone).clone().multiplyScalar(0.92 + 0.16 * hash(b.id + 'v'));
     if (b.h <= 12) {
@@ -65,5 +93,12 @@ export function buildBuildingsMesh(buildings, { skipIds = new Set() } = {}) {
   }
   const group = new THREE.Group();
   group.add(new THREE.Mesh(t.toGeometry(), vertexColorMaterial()));
+  if (windows) {
+    group.add(new THREE.Mesh(day.toGeometry(), vertexColorMaterial()));
+    const litMesh = new THREE.Mesh(lit.toGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    litMesh.visible = false;
+    group.add(litMesh);
+    group.userData.litWindows = litMesh;
+  }
   return group;
 }
