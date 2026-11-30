@@ -158,14 +158,23 @@ const clock = new THREE.Clock();
 let frozen = false; // dev-only: __look() pauses the loop so a camera shot can be inspected
 if (import.meta.env.DEV) {
   Object.assign(window, {
-    __player: player, __follow: follow, __setState: setState,
+    __player: player, __follow: follow, __setState: setState, __renderer: renderer,
     __look: (p, tg) => { frozen = true; camera.position.set(...p); camera.lookAt(...tg); renderer.render(scene, camera); },
     __step: (n = 1) => { for (let i = 0; i < n; i++) frame(1 / 30); renderer.render(scene, camera); },
     __resume: () => { frozen = false; },
   });
 }
+// Dev-only frame-rate and draw-call counter.
+const stats = import.meta.env.DEV ? Object.assign(document.createElement('div'), { className: 'dev-stats' }) : null;
+if (stats) ui.append(stats);
+let frames = 0, statT = 0;
 renderer.setAnimationLoop(() => {
   if (frozen) return;
-  frame(Math.min(clock.getDelta(), 0.25));
+  const dt = Math.min(clock.getDelta(), 0.25);
+  frame(dt);
   renderer.render(scene, camera);
+  if (stats && (frames++, (statT += dt) > 1)) {
+    stats.textContent = `${Math.round(frames / statT)} fps · ${renderer.info.render.calls} calls`;
+    frames = 0; statT = 0;
+  }
 });
