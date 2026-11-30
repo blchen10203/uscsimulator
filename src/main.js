@@ -66,7 +66,7 @@ const blocked = (p) => world.buildings.some((b) => pointInRing(p, b.ring));
 scene.add(buildGround(world.ground));
 const landmarks = placeLandmarks(world.buildings);
 scene.add(landmarks.group);
-const buildingsGroup = buildBuildingsMesh(world.buildings, { skipIds: landmarks.replacedIds });
+const buildingsGroup = buildBuildingsMesh(world.buildings, { styles: world.styles, skipIds: landmarks.replacedIds });
 scene.add(buildingsGroup);
 const treesGroup = buildTrees(world.trees, world.ground, blocked);
 scene.add(treesGroup);
