@@ -16,6 +16,11 @@ const LABELS = { skin: 'Skin', hair: 'Hair', top: 'Top', bottom: 'Bottom', outfi
 export function loadLook(storage = globalThis.localStorage) {
   let raw;
   try { raw = JSON.parse(storage?.getItem(KEY) ?? 'null'); } catch { raw = null; }
+  return sanitizeLook(raw);
+}
+
+// Also used for looks that arrive from other players.
+export function sanitizeLook(raw) {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_LOOK };
   const look = { ...DEFAULT_LOOK };
   for (const k of ['skin', 'hair', 'top', 'bottom']) if (typeof raw[k] === 'string' && HEX.test(raw[k])) look[k] = raw[k];

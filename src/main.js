@@ -24,6 +24,9 @@ import { areaAt, createAreaTitle } from './ui/areaTitle.js';
 import { createSettings } from './ui/settings.js';
 import { createFooter } from './ui/footer.js';
 import { pointInRing } from './shared/geometry.js';
+import { createOfflineNet, playerId } from './net/net.js';
+import { makeState, createSendTicker } from './net/state.js';
+import { createRemotePlayers } from './net/remotePlayers.js';
 
 const params = new URLSearchParams(location.search);
 const dev = (k) => (import.meta.env.DEV ? params.get(k) : null);
@@ -82,6 +85,14 @@ const keyboard = createKeyboardControls();
 const follow = createFollowCamera(camera, canvas);
 if (coarse) createTouchControls(canvas, keyboard.intent, follow);
 
+// Multiplayer seam: offline in v1, so nothing is sent and no one else appears.
+const net = createOfflineNet();
+const myId = playerId();
+const ticker = createSendTicker(10);
+const remotes = createRemotePlayers(scene, createCharacter);
+net.onPlayers((states) => remotes.apply(states, performance.now()));
+net.connect();
+
 // UI
 const minimap = createMinimap(ui, world.buildings, world.ground);
 const areaTitle = createAreaTitle(ui);
@@ -114,6 +125,8 @@ function frame(dt) {
   if (state === 'play') {
     player.step(dt, keyboard.intent, follow.yaw);
     follow.update(player.pos, dt);
+    if (ticker.shouldSend(dt)) net.sendState(makeState(myId, player, look));
+    remotes.update(performance.now());
     if ((mapTimer += dt) > 0.1) {
       mapTimer = 0;
       const area = areaAt(player.pos, world.areas);
