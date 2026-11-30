@@ -6,5 +6,5 @@ const get = async (name) => {
 
 export async function loadWorld() {
   const [buildings, ground, trees, areas] = await Promise.all(['buildings', 'ground', 'trees', 'areas'].map(get));
-  return { buildings: buildings.buildings, ground, trees, areas: areas.areas };
+  return { buildings: buildings.buildings, styles: buildings.styles || {}, ground, trees, areas: areas.areas };
 }

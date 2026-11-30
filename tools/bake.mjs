@@ -4,6 +4,7 @@ import { parseOsm } from './lib/osm.js';
 import { assignHeights } from './lib/heights.js';
 import { readLidar } from './lib/lidar.js';
 import { fitRoof } from './lib/roofs.js';
+import { buildStyles } from './lib/styles.js';
 import { toLocal } from '../src/shared/project.js';
 import { pointInRing, ringCentroid } from '../src/shared/geometry.js';
 
@@ -50,8 +51,16 @@ const shapes = {};
 for (const b of buildings) shapes[b.roof?.shape || 'none'] = (shapes[b.roof?.shape || 'none'] || 0) + 1;
 console.log('roofs', JSON.stringify(shapes));
 
+const campus = hand.find((a) => a.name === 'University Park').ring;
+const zone = (ring) => { const c = ringCentroid(ring); return pointInRing(c, village) ? 'village' : pointInRing(c, campus) ? 'campus' : null; };
+const { styles, keys } = buildStyles(buildings.map((b) => ({ ...b, zone: zone(b.ring) })), await read('./styles.src.json'));
+keys.forEach((k, i) => { buildings[i].style = k; delete buildings[i].kind; });
+const used = {};
+for (const k of keys) used[k] = (used[k] || 0) + 1;
+console.log('styles', JSON.stringify(used));
+
 const files = {
-  'buildings.json': { v: 1, buildings },
+  'buildings.json': { v: 2, styles, buildings },
   'ground.json': { v: 1, roads: osm.roads, paths: osm.paths, grass: osm.grass, plazas: osm.plazas, water: osm.water },
   'trees.json': { v: 1, trees: osm.trees, lamps: osm.lamps, benches: osm.benches.map(([x, z, a]) => [x, z, Math.round(a * 100) / 100]) },
   'areas.json': { v: 1, areas },
