@@ -4,6 +4,8 @@ import { createCollider } from './player/collision.js';
 import { createPlayer } from './player/player.js';
 import { createKeyboardControls } from './player/controls.js';
 import { createFollowCamera } from './player/camera.js';
+import { createTouchControls } from './player/touch.js';
+import './ui/ui.css';
 import { loadWorld } from './world/load.js';
 import { buildGround } from './world/ground.js';
 import { buildBuildingsMesh } from './world/buildings.js';
@@ -49,6 +51,7 @@ const player = createPlayer({ colliders: [buildingCollider], character, spawn: [
 const keyboard = createKeyboardControls();
 const follow = createFollowCamera(camera, canvas);
 follow.snap(player.pos);
+if (coarse) createTouchControls(canvas, keyboard.intent, follow);
 onFrame((dt) => {
   player.step(dt, keyboard.intent, follow.yaw);
   follow.update(player.pos, dt);
