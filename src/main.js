@@ -11,7 +11,10 @@ import { buildGround } from './world/ground.js';
 import { buildBuildingsMesh } from './world/buildings.js';
 import { buildTrees } from './world/trees.js';
 import { createLighting } from './sky/lighting.js';
-import { devClock } from './sky/sun.js';
+import { devClock, laTime } from './sky/sun.js';
+import { fetchWeather } from './sky/weather.js';
+import { createWeatherEffects, DIM } from './sky/effects.js';
+import { createHud } from './ui/hud.js';
 import { pointInRing } from './shared/geometry.js';
 
 const params = new URLSearchParams(location.search);
@@ -56,12 +59,31 @@ const follow = createFollowCamera(camera, canvas);
 follow.snap(player.pos);
 if (coarse) createTouchControls(canvas, keyboard.intent, follow);
 
+const ui = document.getElementById('ui');
+const hud = createHud(ui);
+const effects = createWeatherEffects(scene, camera, { drops: coarse ? 1000 : 3000 });
+async function refreshWeather() {
+  const forced = dev('weather');
+  const w = forced ? { condition: forced, tempF: null } : await fetchWeather();
+  effects.set(w.condition);
+  lighting.state.dim = DIM[effects.condition];
+  hud.setWeather(w);
+}
+refreshWeather(); // not awaited: the game starts with clear weather and catches up
+setInterval(refreshWeather, 15 * 60 * 1000);
+
 let lightTimer = Infinity;
 onFrame((dt) => {
   player.step(dt, keyboard.intent, follow.yaw);
   follow.update(player.pos, dt);
+  effects.update(dt);
   lighting.state.focus.set(player.pos[0], 0, player.pos[1]);
-  if ((lightTimer += dt) > 1) { lightTimer = 0; lighting.update(now()); }
+  if ((lightTimer += dt) > 1) {
+    lightTimer = 0;
+    const t = now();
+    lighting.update(t);
+    hud.setTime(laTime(t));
+  }
 });
 
 const clock = new THREE.Clock();
