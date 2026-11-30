@@ -134,3 +134,53 @@ test('a style palette gives buildings different wall colours', () => {
   for (let i = 0; i < c.count; i++) { const rgb = [c.getX(i), c.getY(i), c.getZ(i)]; if (Math.max(...rgb) > 0.5) dominant.add(rgb.indexOf(Math.max(...rgb))); }
   expect(dominant.size).toBe(3);
 });
+
+// Review fixes
+const FLATSTYLE = { ...STYLE, roof: { ...STYLE.roof, shape: 'flat' } };
+
+test('complex roof with no parts still reaches h (pitched style gets a roof, flat style a taller body)', () => {
+  for (const st of [STYLE, FLATSTYLE]) {
+    const g = buildBuildingsMesh([{ id: 'a', h: 20, ring: rect, roof: { shape: 'complex', eave: 12, parts: [] }, style: 'x' }], { styles: { x: st } });
+    expect(Math.max(...ys(g))).toBeCloseTo(20, 1);
+  }
+});
+
+// y-intervals of wall triangles lying in the plane z = 0
+function intervalsOnZ0(g) {
+  const pos = child(g, 'walls').geometry.getAttribute('position');
+  const seen = new Map();
+  for (let i = 0; i < pos.count; i += 3) {
+    const z = [0, 1, 2].map((k) => pos.getZ(i + k)), y = [0, 1, 2].map((k) => pos.getY(i + k));
+    if (z.some((v) => Math.abs(v) > 1e-3) || Math.max(...y) - Math.min(...y) < 1e-3) continue;
+    const xs = [0, 1, 2].map((k) => pos.getX(i + k));
+    seen.set(`${Math.min(...y).toFixed(3)},${Math.max(...y).toFixed(3)},${Math.min(...xs).toFixed(2)}`, [Math.min(...y), Math.max(...y), Math.min(...xs), Math.max(...xs)]);
+  }
+  return [...seen.values()];
+}
+
+test('nested tier walls on a shared edge do not overlap (no z-fighting)', () => {
+  const A = [[0, 0], [10, 0], [10, 5], [0, 5]], Bp = [[0, 0], [5, 0], [5, 5], [0, 5]];
+  const g = buildBuildingsMesh([{ id: 'a', h: 30, ring: sq, roof: { shape: 'complex', eave: 10, parts: [{ h: 20, ring: A }, { h: 30, ring: Bp }] }, style: 's' }], { styles });
+  const iv = intervalsOnZ0(g);
+  for (const a of iv) for (const b of iv) {
+    if (a === b) continue;
+    const xOverlap = Math.min(a[3], b[3]) - Math.max(a[2], b[2]), yOverlap = Math.min(a[1], b[1]) - Math.max(a[0], b[0]);
+    expect(xOverlap > 0.01 && yOverlap > 0.01, `${a} vs ${b}`).toBe(false);
+  }
+});
+
+test('parapet is no taller than the cornice, so it never shares a plane with the wall body', () => {
+  const thin = { ...STYLE, cornice: { h: 0.3, color: '#ffffff' }, roof: { ...STYLE.roof, shape: 'flat' } };
+  const g = buildBuildingsMesh([{ id: 'a', h: 12, ring: sq, roof: { shape: 'flat', eave: 12 }, style: 't' }], { styles: { t: thin } });
+  const pos = child(g, 'roofs').geometry.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) expect(pos.getY(i)).toBeGreaterThanOrEqual(12 - 0.3 - 1e-6);
+});
+
+test('a notched footprint (90% of its box) gets no roof over the notch', () => {
+  const notched = [[0, 0], [20, 0], [20, 5], [16, 5], [16, 10], [0, 10]];
+  const g = buildBuildingsMesh([{ id: 'a', h: 10, ring: notched, roof: { shape: 'gable', eave: 7, ridgeDeg: 0, pitchDeg: 31 }, style: 's' }], { styles });
+  for (const m of [child(g, 'roofs'), child(g, 'walls')]) {
+    const pos = m.geometry.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) expect(pos.getX(i) > 17.2 && pos.getZ(i) > 6.2, `vertex ${pos.getX(i)},${pos.getY(i)},${pos.getZ(i)}`).toBe(false);
+  }
+});

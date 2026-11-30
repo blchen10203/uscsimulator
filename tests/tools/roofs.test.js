@@ -90,3 +90,28 @@ test('a flat roof with one small vent stays without parts', () => {
   expect(r.parts ?? []).toHaveLength(0);
   expect(r.top).toBeLessThan(11);
 });
+
+// Review fixes
+import { traceCells } from '../../tools/lib/roofs.js';
+
+test('traceCells: cells touching only at a corner give two square loops, no diagonal wall', () => {
+  const loops = traceCells(new Set(['0,0', '1,1']));
+  expect(loops).toHaveLength(2);
+  for (const l of loops) {
+    expect(l).toHaveLength(4);
+    l.forEach((p, i) => { const q = l[(i + 1) % l.length]; expect(p[0] === q[0] || p[1] === q[1]).toBe(true); });
+  }
+});
+
+test('tier parts stay inside a footprint whose size is not a multiple of the grid', () => {
+  const fp = [[-10.5, -5.5], [10.5, -5.5], [10.5, 5.5], [-10.5, 5.5]];
+  const pts = [];
+  for (let x = -16; x <= 16; x += 0.5) for (let z = -11; z <= 11; z += 0.5) if (Math.abs(x) > 14 || Math.abs(z) > 9) pts.push(x, z, 50, 2);
+  for (let x = -10.4; x < 10.5; x += 0.3) for (let z = -5.4; z < 5.5; z += 0.3) pts.push(x, z, 50 + (x > 5 && z > 0.5 ? 25 : 10), 1);
+  const r = fitRoof(fp, Float32Array.from(pts));
+  expect(r.parts.length).toBeGreaterThan(0);
+  for (const p of r.parts) for (const [x, z] of p.ring) {
+    expect(Math.abs(x)).toBeLessThanOrEqual(10.55);
+    expect(Math.abs(z)).toBeLessThanOrEqual(5.55);
+  }
+});

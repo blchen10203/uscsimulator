@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Tris, vertexColorMaterial } from './tris.js';
-import { signedArea, ringArea, ringCentroid, principalAngle } from '../shared/geometry.js';
+import { signedArea, ringArea, ringCentroid, principalAngle, pointInRing } from '../shared/geometry.js';
 import { createFacadeMaterial } from './facade.js';
 
 function hash(s) {
@@ -47,6 +47,10 @@ const colors = new Map();
 const col = (hex) => colors.get(hex) || colors.set(hex, new THREE.Color(hex)).get(hex);
 const rgb = (hex) => { const c = col(hex); return [c.r, c.g, c.b]; };
 const outward = ([ax, az], [bx, bz]) => { const l = Math.hypot(bx - ax, bz - az) || 1; return [-(bz - az) / l, (bx - ax) / l]; };
+
+const corniceH = (style, wallTop) => (style.cornice ? Math.min(style.cornice.h, wallTop * 0.15) : 0);
+// Parapet stays within the cornice band so its back face never shares a plane with the wall body.
+const parapetH = (style, wallTop) => (wallTop >= 4 ? Math.min(PARAPET, corniceH(style, wallTop)) : 0);
 
 // Mitred outward offset of an oriented ring.
 function offsetRing(ring, d) {
@@ -142,7 +146,7 @@ function pushArcade(t, a, b, arc, style, wall) {
 // Walls (base, body, cornice lip) of one oriented ring from y0 up to wallTop, with window attributes.
 function pushWalls(B, ring, y0, wallTop, style, id, { wall, wallTop: wallTopColor, windows = true, arcades = new Map() } = {}) {
   const baseH = Math.min(style.base.h, wallTop * 0.25);
-  const corH = style.cornice ? Math.min(style.cornice.h, wallTop * 0.15) : 0;
+  const corH = corniceH(style, wallTop);
   const archTop = Math.max(0, ...[...arcades.values()].map((a) => a.archTop));
   const g0 = archTop || (style.windows.ground === 'shop' && wallTop > 7 ? Math.min(4.5, wallTop * 0.5) : 0);
   const f = { ...floors(style, wallTop, g0), bandTop: wallTop - corH - 0.15 };
@@ -178,10 +182,11 @@ function pushWalls(B, ring, y0, wallTop, style, id, { wall, wallTop: wallTopColo
   }
 }
 
-// Flat roof at wallTop; with a cornice it is a parapet around a slab set PARAPET lower.
+// Flat roof at wallTop; with a cornice it is a parapet around a slab set parapetH lower.
 function pushFlatRoof(B, ring, wallTop, style, roofColor) {
-  if (!style.cornice || wallTop < 4) return B.roofs.flat(ring, wallTop, roofColor);
-  const y = wallTop - PARAPET, c = col(style.cornice.color);
+  const p = parapetH(style, wallTop);
+  if (!p) return B.roofs.flat(ring, wallTop, roofColor);
+  const y = wallTop - p, c = col(style.cornice.color);
   B.roofs.flat(ring, y, roofColor);
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length], [nx, nz] = outward(a, b);
@@ -244,20 +249,31 @@ function addBuilding(B, b, style, windows) {
       : Math.min((W / 2) * Math.tan((style.roof.pitch * Math.PI) / 180), b.h * 0.4);
     const eave = b.h - rise;
     pushWalls(B, ring, 0, eave, style, b.id, { wall, wallTop, windows, arcades: arcadeEdges(ring, style, eave) });
-    if (ringArea(ring) >= 0.85 * L * W) pushBoxRoof(B, ring, ang, eave, b.h, o, shape === 'hip', roofColor, wallTop);
+    if (ringArea(ring) >= 0.95 * L * W) pushBoxRoof(B, ring, ang, eave, b.h, o, shape === 'hip', roofColor, wallTop);
     else pushRingHip(B, ring, eave, b.h, o, roofColor);
     return;
   }
   // flat or complex: the main body to its eave, then taller parts (towers, upper blocks) as their own prisms.
   const flatColor = style.roof.shape === 'flat' ? roofColor : col(FLAT_ROOF).clone().multiplyScalar(0.94 + 0.12 * hash(b.id + 'r'));
-  const bodyTop = shape === 'complex' && b.roof?.eave != null ? Math.max(2, Math.min(b.roof.eave, b.h)) : b.h;
+  let bodyTop = shape === 'complex' && b.roof?.eave != null ? Math.max(2, Math.min(b.roof.eave, b.h)) : b.h;
+  const parts = (b.roof?.parts || []).filter((p) => p.h > bodyTop + 0.5).sort((p, q) => p.h - q.h);
+  // Nothing measured above the main level but the building is taller: a pitched style gets its roof
+  // over the body, a flat one a taller body, so the building still reaches h.
+  const capped = !parts.length && b.h - bodyTop > 1.5 && style.roof.shape !== 'flat';
+  if (!parts.length && !capped) bodyTop = b.h;
   pushWalls(B, ring, 0, bodyTop, style, b.id, { wall, wallTop, windows, arcades: arcadeEdges(ring, style, bodyTop) });
+  if (capped) return pushRingHip(B, ring, bodyTop, b.h, o, roofColor);
   pushFlatRoof(B, ring, bodyTop, style, flatColor);
-  for (const [k, part] of (b.roof?.parts || []).entries()) {
-    if (part.h <= bodyTop + 0.5) continue;
+  // Each part rises from the roof of the tier it stands on, so nested tiers never overlap on a shared wall.
+  const placed = [];
+  for (const [k, part] of parts.entries()) {
     const pr = orient(part.ring);
-    pushWalls(B, pr, bodyTop - 0.2, part.h, style, `${b.id}#${k}`, { wall, wallTop, windows });
+    const c = ringCentroid(pr);
+    const under = placed.findLast((q) => pointInRing(c, q.ring));
+    const base = under ? under.h - parapetH(style, under.h) : bodyTop - parapetH(style, bodyTop);
+    pushWalls(B, pr, base, part.h, style, `${b.id}#${k}`, { wall, wallTop, windows });
     pushFlatRoof(B, pr, part.h, style, flatColor);
+    placed.push({ ring: pr, h: part.h });
   }
 }
 

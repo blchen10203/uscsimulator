@@ -54,9 +54,9 @@ const CELL = 2; // m; ~35 points per cell at 8.8 pts/m²
 const GAP = 1.5; // m between height clusters; a continuous slope never has one
 
 // Outline loops of a set of grid cells ("i,j"), as [i, j] corners, interior on the left. Holes are dropped.
-function traceCells(mask) {
-  const next = new Map();
-  const edge = (a, b) => next.set(a.join(), b);
+export function traceCells(mask) {
+  const next = new Map(); // vertex → outgoing edges (two where cells touch only at a corner)
+  const edge = (a, b) => { const k = a.join(); if (!next.has(k)) next.set(k, []); next.get(k).push(b); };
   for (const key of mask) {
     const [i, j] = key.split(',').map(Number);
     if (!mask.has(`${i},${j - 1}`)) edge([i, j], [i + 1, j]);
@@ -65,15 +65,28 @@ function traceCells(mask) {
     if (!mask.has(`${i - 1},${j}`)) edge([i, j + 1], [i, j]);
   }
   const loops = [];
+  const take = (k, from) => {
+    // At a corner touch, turn left: that keeps each cell group's loop separate.
+    const outs = next.get(k), [px, py] = k.split(',').map(Number);
+    let best = 0;
+    if (outs.length > 1 && from) {
+      const turn = (o) => (px - from[0]) * (o[1] - py) - (py - from[1]) * (o[0] - px);
+      best = outs.reduce((bi, o, i) => (turn(o) > turn(outs[bi]) ? i : bi), 0);
+    }
+    const [to] = outs.splice(best, 1);
+    if (!outs.length) next.delete(k);
+    return to;
+  };
   while (next.size) {
-    const [startKey, first] = next.entries().next().value;
-    const loop = [startKey.split(',').map(Number)];
-    next.delete(startKey);
-    for (let p = first; p.join() !== startKey && next.has(p.join());) {
+    const startKey = next.keys().next().value;
+    const start = startKey.split(',').map(Number);
+    const loop = [start];
+    let prev = start;
+    for (let p = take(startKey, null); p.join() !== startKey && next.has(p.join());) {
       loop.push(p);
-      const k = p.join();
-      p = next.get(k);
-      next.delete(k);
+      const q = take(p.join(), prev);
+      prev = p;
+      p = q;
     }
     // Drop corners on straight runs.
     const pts = loop.filter((p, n) => {
@@ -91,14 +104,23 @@ function traceCells(mask) {
 // plus outlines of each taller part (towers, upper blocks), extruded from the ground by the renderer.
 function tiers(ring, roof) {
   const a = principalAngle(ring), c = Math.cos(a), s = Math.sin(a);
-  const u0 = Math.min(...ring.map(([x, z]) => x * c + z * s)), v0 = Math.min(...ring.map(([x, z]) => -x * s + z * c));
+  const us = ring.map(([x, z]) => x * c + z * s), vs = ring.map(([x, z]) => -x * s + z * c);
+  const u0 = Math.min(...us), v0 = Math.min(...vs), u1 = Math.max(...us), v1 = Math.max(...vs);
+  const toXZ = (u, v) => [u * c - v * s, u * s + v * c];
+  // Only cells entirely inside the footprint (all four corners, clamped to its box), so tier outlines never
+  // hang past its walls; a part can come out up to one cell smaller than measured instead.
+  const corner = (i, j) => toXZ(Math.min(u1, u0 + i * CELL), Math.min(v1, v0 + j * CELL));
+  const inside = (k) => {
+    const [i, j] = k.split(',').map(Number);
+    return [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].every(([p, q]) => pointInRing(corner(p, q), ring) || edgeDist(...corner(p, q), ring) < 0.05);
+  };
   const bins = new Map();
   for (const [x, z, y] of roof) {
     const k = `${Math.floor((x * c + z * s - u0) / CELL)},${Math.floor((-x * s + z * c - v0) / CELL)}`;
     if (!bins.has(k)) bins.set(k, []);
     bins.get(k).push(y);
   }
-  const cells = [...bins].filter(([, ys]) => ys.length >= 3).map(([k, ys]) => [k, ys.sort((p, q) => p - q)[ys.length >> 1]]);
+  const cells = [...bins].filter(([k, ys]) => ys.length >= 3 && inside(k)).map(([k, ys]) => [k, ys.sort((p, q) => p - q)[ys.length >> 1]]);
   cells.sort((p, q) => p[1] - q[1]);
   const clusters = [];
   for (const cell of cells) {
@@ -112,7 +134,8 @@ function tiers(ring, roof) {
     if (clusters[n].length < 4) continue; // vents, stair hoods
     const mask = new Set(clusters.slice(n).flat().map(([k]) => k));
     for (const loop of traceCells(mask)) {
-      const pts = loop.map(([i, j]) => { const u = u0 + i * CELL, v = v0 + j * CELL; return [round(u * c - v * s), round(u * s + v * c)]; });
+      // Clamp to the footprint's box: the grid's far edge overshoots walls that aren't on a 2 m step.
+      const pts = loop.map(([i, j]) => corner(i, j).map(round));
       parts.push({ h: round(level(clusters[n])), ring: pts });
     }
   }
